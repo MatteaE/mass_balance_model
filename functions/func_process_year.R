@@ -148,9 +148,9 @@ func_process_year <- function(year_data,
   
   
   # Plot daily maps of SWE and surface type -------------------------------------------------------
-  # The function checks whether it should plot anything
+  # The function checks by itself whether it should plot anything
   # from either the annual or winter simulation, and at
-  # what frequency.
+  # what frequency. It is not affected by run_params$plots_annual_skip_logi.
   func_plot_daily_maps(year_data,
                        run_params,
                        data_all$data_dhms,
