@@ -125,6 +125,7 @@ run_params <- list(
   
   
   # . (13) Plot parameters --------------------------------
+  plots_annual_skip_logi             = FALSE,              # [TRUE/FALSE]: if TRUE, do not draw any annual plot - only the overview PDF. This saves a lot of time.
   mb_colorscale_multiplier           = 1,                  # [-]: a number to multiply the colorscale limits. 1 = colorscale between -2 and +2 m w.e.; use NA for automatic colorscale limits
   output_unit                        = "m",                # ["m"/"mm"]: "m" for meters water-equivalent, or "mm" for millimeters water-equivalent. Applies to all output files (results and plots).
   show_contours                      = TRUE,               # [TRUE/FALSE]: in the mass balance maps, show the contour lines (TRUE) or not (FALSE).

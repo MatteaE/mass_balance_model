@@ -27,7 +27,7 @@ func_save_overview_values <- function(year_data,
   df_overview$prec_corr[year_data$year_id]            <- year_cur_params$prec_corr + year_data$optim_corr_annual$prec_corr
   df_overview$mb_range[year_data$year_id]             <- diff(range(year_data$mod_output_annual_cur$gl_massbal_cumul[year_data$id_hydro_start:year_data$id_hydro_end])) * run_params$output_mult / 1e3
   df_overview$pdd_sum_hydro_aws[year_data$year_id]    <- year_data$pdd_sum_hydro
-
+  df_overview$abl_grad_mod[year_data$year_id]         <- year_data$abl_grad_mod
   
   # Below: additional output values in case the year has measured mass balance data.
   if (year_data$nstakes_annual > 0) {
@@ -37,6 +37,8 @@ func_save_overview_values <- function(year_data,
 
     df_overview$rmse[year_data$year_id]                 <- year_data$mod_output_annual_cur$weighted_rms * run_params$output_mult / 1e3
     df_overview$rmse_unweighted[year_data$year_id]      <- year_data$mod_output_annual_cur$global_rms * run_params$output_mult / 1e3
+    
+    df_overview$abl_grad_meas[year_data$year_id]        <- year_data$abl_grad_meas
     df_overview$year_has_annual_data[year_data$year_id] <- TRUE
     
   }
