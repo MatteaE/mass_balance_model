@@ -10,8 +10,8 @@
 # Algorithm:
 # Start with the topographic distribution grid (elevation and curvature), already reduced in variability if the user chose to do so.
 # Combine with the snow line elevation and snowgrad
-# Compute avalanche on the resulting grid (with appropriate multiplier for max deposition)
 # Multiply the grid with the probes idw if available
+# Compute avalanche on the resulting grid (with appropriate multiplier for max deposition)
 # Return result
 
 func_compute_initial_snow_cover <- function(run_params,
@@ -21,8 +21,7 @@ func_compute_initial_snow_cover <- function(run_params,
                                             grids_avalanche_cur,
                                             grid_probes_norm_values,
                                             dhm_grid_id,
-                                            dem_grid_id,
-                                            data_massbal_winter) {
+                                            dem_grid_id) {
   
   # We start with the elevation/curvature effect.
   # This is possibly already reduced by user-defined parameter.
@@ -39,20 +38,21 @@ func_compute_initial_snow_cover <- function(run_params,
   
   # writeRaster(dist_cur, "2-dist-topo-snl.tif", overwrite = T)
   
-
   
-  # If we have any winter stakes for the year,
-  # use the large-scale variability computed from
+  
+  # Use the large-scale variability computed from
   # them to further enhance the initial snow distribution.
-  if (nrow(data_massbal_winter) > 0) {
-    
-    # We put the (normalized, reduced-variability) values from IDW
-    # of probes back onto a raster grid for this multiplication.
-    dist_cur <- dist_cur * setValues(data_dhms$elevation[[dhm_grid_id]], grid_probes_norm_values)
-    
-    # writeRaster(dist_cur, "3-dist-topo-snl-probes.tif", overwrite = T)
-    
-  }
+  # We do not put a selection on having winter data here,
+  # because even if there are no winter data for the current year,
+  # the user may have supplied a map of snow distribution,
+  # which is included in grid_probes_norm_values and should be used here
+  # (it will be used during the simulation, so it should also be used at the start).
+  # We put the (normalized, reduced-variability) values from IDW
+  # of probes (or from user-supplied map) back onto a raster grid for this multiplication.
+  dist_cur <- dist_cur * setValues(data_dhms$elevation[[dhm_grid_id]], grid_probes_norm_values)
+  
+  # writeRaster(dist_cur, "3-dist-topo-snl-probes.tif", overwrite = T)
+  
   
   
   # If asked to do so, redistribute mass with an avalanche.

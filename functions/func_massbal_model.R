@@ -267,7 +267,7 @@ func_massbal_model <- function(run_params,
     # otherwise in accumulation areas we will form a thick multiannual snowpack which later will
     # never be depleted even in more negative years, leading to wrong surface type and SCAF.
     # In reality, that snow becomes firn and eventually ice.
-    # Thus, when there is (hopefully) enough snow everywhere (1 Apr in the Northern hemisphere)
+    # Thus, in the middle of winter (1 Mar in the Northern hemisphere),
     # we subtract from the SWE distribution the old snow which turns into firn.
     # That snow is just the minimum value of SWE for each cell (minimum between the simulation
     # start and the firnification date; in general this minimum happens at a different

@@ -181,11 +181,10 @@ func_massbal_postprocess <- function(year_data,
       
       # Require at least 20 m vertical coverage of stakes to compute gradients.
       if (diff(range(year_data$massbal_annual_meas_cur$z_dem[stakes_cand_ids])) > 20) {
-        
         meas_lm <- lm(formula = massbal_meas_standardized~z_dem,
-                      data = year_data$massbal_annual_meas_cur)
+                      data = year_data$massbal_annual_meas_cur[stakes_cand_ids,])
         mod_lm  <- lm(formula = massbal_mod_standardized~z_dem,
-                      data = year_data$massbal_annual_meas_cur)
+                      data = year_data$massbal_annual_meas_cur[stakes_cand_ids,])
         
         year_data$abl_grad_meas   <- meas_lm$coefficients["z_dem"]/1e3       # Gradient in m w.e. / m asl
         year_data$abl_grad_meas_i <- meas_lm$coefficients["(Intercept)"]     # Mass balance at 0 m asl, in mm w.e.
@@ -207,7 +206,7 @@ func_massbal_postprocess <- function(year_data,
         
       } # End else there is not a 20 m vertical range in the selected ablation stakes
       
-    } # End if there are at least 2 stakes with actual ablation (modeled and measured)
+    } # End if there are at least 2 stakes with actual measured negative mass balance
   } # End if there are at least 2 annual mass balance values
   
   
