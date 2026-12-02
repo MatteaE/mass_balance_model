@@ -54,7 +54,10 @@ func_compute_snowdist_topographic <- function(run_params, data_dhms, data_dems) 
     # where we've just had to use the unsmoothed raster:
     # we don't want to have extreme curvature values here
     # since it is outside our region of interest.
-    dhm_curvature[dhm_na_border] <- (dhm_curvature[dhm_na_border] / max(dhm_curvature[dhm_na_border]))[,1] * min(abs(range(dhm_curvature[dhm_valid])))
+    m_fact <- max(abs(dhm_curvature[dhm_na_border]))
+    if (m_fact != 0) {
+      dhm_curvature[dhm_na_border] <- (dhm_curvature[dhm_na_border] / m_fact)[,1] * min(abs(range(dhm_curvature[dhm_valid])))
+    }
     
     # Compute curvature cutoff.
     dhm_curvature_bound <- min(abs(max(values(dhm_curvature), na.rm=T)), abs(min(values(dhm_curvature), na.rm=T))) / run_params$curvature_cutoff_fact
