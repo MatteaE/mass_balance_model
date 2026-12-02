@@ -8,11 +8,12 @@
 ###################################################################################################
 
 func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
-
+  
   cat("Computing avalanche static grids...\n")
   
+  
   conv_deg2rad <- pi / 180
-
+  
   #### Prepare data structures ####
   # We keep a lot of intermediate grids to make it easy
   # to debug problems with the avalanche routine.
@@ -23,7 +24,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
   # So: avalanche$elevation_proc[[4]]      is the hydrologically corrected grid for the fourth elevation raster available
   #     avalanche$dz[2]][[3]]             is the elevation-difference grid for the second elevation raster available, for the east direction
   avalanche                               <- list()
-
+  
   avalanche$elevation_proc                <- list()
   avalanche$slope_proc                    <- list()
   avalanche$aspect_proc                   <- list()
@@ -36,8 +37,8 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
   avalanche$draining_fraction             <- list()
   avalanche$deposition_max                <- list()
   avalanche$elevation_sorted_ids          <- list()
-
-
+  
+  
   #### Fill data structures ####
   for (grid_id in 1:data_dhms$n_grids) {
     
@@ -46,7 +47,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
     avalanche$dz[[grid_id]]                <- list()
     avalanche$draining_coeff[[grid_id]]    <- list()
     avalanche$draining_fraction[[grid_id]] <- list()
-
+    
     # Process the elevation grid to make it hydrologically correct
     # (no flat patches, no sinks).
     cat("  Pre-processing elevation grid", paste0(grid_id, "...\n"))
@@ -107,7 +108,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
     }
     
     avalanche$draining_coeff_sum[[grid_id]] <- avalanche$draining_coeff[[grid_id]][[1]] + avalanche$draining_coeff[[grid_id]][[2]] + avalanche$draining_coeff[[grid_id]][[3]] + avalanche$draining_coeff[[grid_id]][[4]]
-
+    
     # Despite all the DEM pre-processing, there can be cells
     # with draining_coeff_sum = 0, i.e. no drainage possible.
     # These arise when the computed flow widths do not match
@@ -141,7 +142,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
         cell_orig_ids <- 1:4
         cell_dzs <- unlist(sapply(avalanche$dz[[grid_id]], extract, residual_sink_cell_id))
         cell_flow_widths <- unlist(sapply(avalanche$flow_width[[grid_id]], extract, residual_sink_cell_id))
-
+        
         cell_df <- data.frame(cell_orig_ids, cell_dzs, cell_flow_widths)
         cell_df_downslope <- cell_df[which(cell_df$cell_dzs >= 0),]
         cell_df_id_sel <- which.max(cell_df_downslope$cell_flow_widths)
@@ -174,9 +175,9 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
     avalanche$elevation_sorted_ids[[grid_id]] <- setdiff(elevation_sorted_ids_raw, elevation_ids_border)
     
   }
-
+  
   cat("  Finished computation of avalanche static grids.\n")
-
+  
   return(avalanche)
-
+  
 }

@@ -11,7 +11,7 @@ func_compute_blueprint_grid <- function(run_params,
                                         data_surftype,
                                         data_dhms) {
   
-  # Find largest extent and most common resolution.
+  # Find most common resolution.
   res_all    <- func_get_mode(c(sapply(data_surftype$grids, "xres"), sapply(data_dhms$elevation, "xres")))
   res_ndec   <- func_count_decimals(res_all)
   

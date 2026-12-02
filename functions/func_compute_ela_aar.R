@@ -11,7 +11,7 @@
 # The equilibrium line altitude is computed by classifying
 # the glacier grid into elevation bands (with user-defined
 # vertical extent) and then taking the band whose mean mass
-# balance over the corrected measured period is closest to 0.
+# balance over the hydrological year is closest to 0.
 # NOTE: these bands (typically 10 vertical meters wide)
 # are NOT the same as for the correction of modeled mass
 # balance in elevation bands (glacier-dependent bands),

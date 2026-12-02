@@ -11,8 +11,6 @@ func_load_packages <- function(run_params) {
   
   cat("Loading required R packages...\n")
   
-  options("rgdal_show_exportToProj4_warnings"="none") # Suppress "Discarded datum" errors - see https://cran.r-project.org/web/packages/rgdal/vignettes/PROJ6_GDAL3.html
-  
   package_list <- c("terra",
                     "sp",           # SpatialPolygons(), for the outline.
                     "spatialEco",   # curvature()

@@ -449,7 +449,7 @@ fileread <- function(filepath,
   # spans multiple columns in the file, e.g. a date column and a time column).
   column_ts <- as.integer(strsplit(column_ts_raw, " *,{1} *", fixed = FALSE)[[1]])
   if ((length(column_ts) == 0) || any(is.na(column_ts))) {
-    cat("** ERROR: problem with the selection of date/time column(s) for", dataype, "- please correct.\n")
+    cat("** ERROR: problem with the selection of date/time column(s) for", datatype, "- please correct.\n")
     cat("   Your input was:", column_ts_raw, "\n")
     return(NULL)
   }

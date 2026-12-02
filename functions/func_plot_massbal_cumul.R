@@ -48,7 +48,7 @@ func_plot_massbal_cumul <- function(year_data,
                                   label  = months_labels_all[months_labels_ids])
   
   day_id_hydro1 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y/%m/%d") == paste0(format(massbal_cumul_df$date[1], "%Y"), "/", run_params$hydro_start_mmdd))] # day_id of the hydrological year start.
-  day_id_hydro2 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y/%m/%d") == paste0(as.integer(format(massbal_cumul_df$date[1], "%Y")) + 1, "/", run_params$hydro_end_mmdd))] # day_id of the hydrological year start.
+  day_id_hydro2 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y/%m/%d") == paste0(as.integer(format(massbal_cumul_df$date[1], "%Y")) + 1, "/", run_params$hydro_end_mmdd))] # day_id of the hydrological year end.
   
   if (year_data$nstakes_annual > 0) {
     day_id_meas1 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y-%m-%d") == year_data$massbal_annual_meas_period[1])] # day_id of the first annual stake start.

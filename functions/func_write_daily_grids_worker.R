@@ -88,7 +88,7 @@ func_write_daily_grids_worker <- function(year_data,
   
   
   
-  # Daily loop to produce the plots ---------------------------------------------------------------
+  # Daily loop to write the grids -----------------------------------------------------------------
   # Optionally reduced frequency (e.g. weekly).
   for (day_id in 1:(model_days_n + 1)) {
     

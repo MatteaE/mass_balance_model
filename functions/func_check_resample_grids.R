@@ -9,8 +9,8 @@
 
 # We want grids that are all aligned, because later we will work
 # with their cell values only.
-# We align everything to the largest possible extent
-# (union of the grids), and to the most common resolution
+# We align everything to the intersection of the grids
+# and to the most common resolution
 # found in the input grids.
 func_check_resample_grids <- function(run_params,
                                       data_all) {

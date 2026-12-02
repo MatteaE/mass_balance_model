@@ -100,10 +100,15 @@ func_load_year_params_from_file <- function(year_data,
             func_customlog(paste0("Value(s) provided: ", params_raw[param_id_raw,1]), level = 0)
             func_stop()
           }
-          if ((max(val_tmp) < min(year_data$massbal_annual_meas_cur$z_dem)) || (min(val_tmp) > max(year_data$massbal_annual_meas_cur$z_dem))) {
-            func_customlog("Year ", year_data$year_cur, ": file-based parameter mb_corr_ele_bands has inadequate values. All correction bands are outside the altitudinal range of the annual mass balance measurements. Please fix.", level = 2)
-            func_customlog(paste0("Value(s) provided: ", params_raw[param_id_raw,1]), level = 0)
-            func_stop()
+          if (nrow(year_data$massbal_annual_meas_cur) > 0) {
+            if ((max(val_tmp) < min(year_data$massbal_annual_meas_cur$z_dem)) || (min(val_tmp) > max(year_data$massbal_annual_meas_cur$z_dem))) {
+              func_customlog("Year ", year_data$year_cur, ": file-based parameter mb_corr_ele_bands has inadequate values. All correction bands are outside the altitudinal range of the annual mass balance measurements. Please fix.", level = 2)
+              func_customlog(paste0("Value(s) provided: ", params_raw[param_id_raw,1]), level = 0)
+              func_stop()
+            }
+            # No annual mass balance measurements for the year, but the user defined some correction bands -> issue a warning.
+          } else {
+            func_customlog("Year ", year_data$year_cur, ": there are no annual mass balance measurements. No elevation-band correction is possible, so the supplied parameter mb_corr_ele_bands will be ignored. Please make sure this is intended.", level = 1)
           }
           
           # If we have made it to here, we have meaningful correction bands.

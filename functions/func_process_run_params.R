@@ -111,7 +111,7 @@ func_process_run_params <- function(run_params) {
     curvature_effect_limit             = 0.5,         # [-]: maximum effect of curvature, i.e. the curvature multiplier will be within [1 ± curvature_effect_limit]. Only values between 0 and 1 make sense.
     
     elevation_effect_threshold         = NA,          # [m asl]: elevation above which snow accumulation decreases (wind effect). If NA, it is estimated automatically as 95th percentile of the values in the first DEM grid.
-    elevation_effect_fact              = 1.0,         # [-]: strength of snow accumulation decrease at very high altitude. Only values between 0 and 1 make sense. At 0 accumulation does not decrease, at 1 accumulation decreases to 0 at the highest point in the DEM.
+    elevation_effect_fact              = 1.0,         # [-]: strength of snow accumulation decrease at very high altitude. Only values between 0 and 1 make sense. At 0 accumulation does not decrease, at 1 accumulation decreases to 0 at the highest point in the DHM.
     
     topographic_snowdist_fact          = 1.0,         # [-]: importance (multiplier) of topographic snow distribution
     
@@ -238,7 +238,7 @@ func_process_run_params <- function(run_params) {
   run_params$dir_data_massbalance        <-   file.path(run_params$dir_data_base, "massbalance") # The mass balance observations go here
   run_params$dir_data_outline            <-   file.path(run_params$dir_data_base, "outline")     # Path to the outlines
   run_params$dir_data_params             <-   file.path(run_params$dir_data_base, "params")      # The annual model parameter files go here
-  run_params$dir_data_radiation          <-   file.path(run_params$dir_data_base, "radiation")   # Path to the grids of potential direct radiation (daily sums)
+  run_params$dir_data_radiation          <-   file.path(run_params$dir_data_base, "radiation")   # Path to the grids of potential solar radiation (daily means)
   run_params$dir_data_snowdist           <-   file.path(run_params$dir_data_base, "snowdist")    # Path to the external grids of snow distribution
   run_params$dir_data_surftype           <-   file.path(run_params$dir_data_base, "surftype")    # Path to the grids of surface type (snow/ice/firn/rock/debris) go here
   run_params$dir_data_weather            <-   file.path(run_params$dir_data_base, "weather")     # The weather series goes here
@@ -409,6 +409,24 @@ func_process_run_params <- function(run_params) {
   # Quirk for avalanche deposition limit, which can no longer be left at NA -----------------------
   if (is.na(run_params$deposition_mass_lim)) {
     run_params$deposition_mass_lim <- 2000
+  }
+  
+  
+  # Validate avalanche parameters -----------------------------------------------------------------
+  if (run_params$movable_slope_lim_lower >= run_params$movable_slope_lim_upper) {
+    func_customlog("Avalanche parameters: movable_slope_lim_lower is >= movable_slope_lim_upper, this is physically meaningless.", level = 2)
+    func_customlog("        Please set movable_slope_lim_lower < movable_slope_lim_upper.", level = 0)
+    func_stop()
+  }
+  if (run_params$deposition_slope_lim <= 0) {
+    func_customlog("Avalanche parameters: deposition_slope_lim is <= 0, this is physically meaningless.", level = 2)
+    func_customlog("        Please set deposition_slope_lim > 0.", level = 0)
+    func_stop()
+  }
+  if (run_params$deposition_mass_lim <= 0) {
+    func_customlog("Avalanche parameters: deposition_mass_lim is <= 0, this is physically meaningless.", level = 2)
+    func_customlog("        Please set deposition_mass_lim > 0.", level = 0)
+    func_stop()
   }
   
   

@@ -65,7 +65,7 @@ func_plot_daily_maps_worker <- function(year_data,
   
   # We keep max_swe from the annual simulation even when we are plotting just the winter one,
   # for consistency and comparability of the plots.
-  max_swe <- round(quantile(year_data$mod_output_annual_cur$vec_swe_all, 0.98) / 400) * 400 * run_params$output_mult/1000
+  max_swe <- max(1, round(quantile(year_data$mod_output_annual_cur$vec_swe_all, 0.98) / 400)) * 400 * run_params$output_mult/1000
   swe_breaks <- c(0.000, 0.025, 0.050, 0.125, 0.250, 0.375, 0.500, 0.750, 1.000)*max_swe
   swe_labels <- sprintf(run_params$output_fmt2, swe_breaks)
   swe_labels[length(swe_labels)] <- ""
@@ -120,8 +120,8 @@ func_plot_daily_maps_worker <- function(year_data,
       ggplot(plot_df) +
         geom_raster(aes(x = x, y = y, fill = surf)) +#, alpha = as.character(snow))) +
         geom_sf(data = as(data_outlines$outlines[[year_data$outline_id]], "sf"), fill = NA, color = "#202020", linewidth = 0.2) +
-        geom_contour(data = elevation_df, aes(x = x, y = y, z = z), color = "#202020", linewidth = 0.15) +
-        geom_text_contour(data = elevation_df, aes(x = x, y = y, z = z), check_overlap = TRUE, stroke = 0.2, stroke.color = "#FFFFFF", size = 1.6, min.size = 10) +
+        {if (run_params$show_contours) geom_contour(data = elevation_df, aes(x = x, y = y, z = z), color = "#202020", linewidth = 0.15)} +
+        {if (run_params$show_contour_labels) geom_text_contour(data = elevation_df, aes(x = x, y = y, z = z), check_overlap = TRUE, stroke = 0.2, stroke.color = "#FFFFFF", size = 1.6, min.size = 10)} +
         annotate("label", x = Inf, y = Inf, hjust = 1.3, vjust = 1, label = date_cur_str) +
         scale_fill_manual(name = "Surface type",
                           values = c("0" = "#EEEEEE",

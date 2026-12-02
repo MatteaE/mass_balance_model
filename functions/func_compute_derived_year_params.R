@@ -13,6 +13,13 @@ func_compute_derived_year_params <- function(year_data,
                                              year_cur_params,
                                              run_params) {
   
+  
+  if (year_cur_params$rad_fact_ice <= 0) {
+    func_customlog("Year ", year_data$year_cur, ": rad_fact_ice is <= 0 (", year_cur_params$rad_fact_ice, "). This is physically meaningless.", level = 2)
+    func_customlog("        Please set rad_fact_ice > 0", level = 0)
+    func_stop()
+  }
+  
   # Compute ratio of snow to ice radiation factors.
   # We will keep this ratio constant as we optimize
   # the radiation factors.

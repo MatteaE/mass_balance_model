@@ -168,7 +168,7 @@ func_massbal_postprocess <- function(year_data,
   
   #### (8) Calculate vertical ablation gradients ####
   # Conditions to do this:
-  # - there are at least 2 annual stakes which have negative measured-period mass balance in the measurements
+  # - there are at least 2 annual stakes which have negative measured-period mass balance in the (standardized) measurements
   # - those stakes have at least 20 m vertical elevation span (z_dem)
   # Units are m w.e. / m asl
   year_data$abl_grad_meas  <- NA_real_

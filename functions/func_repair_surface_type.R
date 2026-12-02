@@ -45,7 +45,7 @@ func_repair_surface_type <- function(run_params,
         dist_ras <- distance(data_surftype$grids[[surftype_id]])
         dir_ras  <- direction(data_surftype$grids[[surftype_id]], from = FALSE)
         
-        bad_cells_coords    <- crds(data_surftype$grids[[surftype_id]], na.rm = FALSE)[surftype_rock_inside_outline_ids,]
+        bad_cells_coords    <- crds(data_surftype$grids[[surftype_id]], na.rm = FALSE)[surftype_rock_inside_outline_ids, , drop = FALSE]
         replacement_cells_x <- bad_cells_coords[,1] + dist_ras[surftype_rock_inside_outline_ids] * sin(dir_ras[surftype_rock_inside_outline_ids])
         replacement_cells_y <- bad_cells_coords[,2] + dist_ras[surftype_rock_inside_outline_ids] * cos(dir_ras[surftype_rock_inside_outline_ids])
         

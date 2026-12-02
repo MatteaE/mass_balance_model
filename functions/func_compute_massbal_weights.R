@@ -8,9 +8,9 @@
 ###################################################################################################
 
 
-# This function returns a numeric vector of weights (one element per mass balance point) if compute_loo is FALSE,
-# else it returns a matrix with one column per mass balance point and nrow(xy_mat) + 1 rows - first row
-# is the set of weights for the full set of mass balance points; the second row is the set of weights for
+# This function adds to year_data a numeric vector of weights (one element per mass balance point).
+# If compute_loo is TRUE, it also adds a matrix with one column per mass balance point and nrow(xy_mat) + 1 rows:
+# the first row is the set of weights for the full set of mass balance points; the second row is the set of weights for
 # the first LOO set (i.e., removing the first mass balance point - its own weight is 0, and the weights of the
 # neighboring points are a bit higher since they conquer its Voronoi cell).
 # The weights are always normalized to average 1 (i.e. sum = nrow(massbal points)).
