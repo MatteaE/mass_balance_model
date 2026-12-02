@@ -38,8 +38,8 @@ func_compute_modeling_periods <- function(year_data, run_params, year_cur_params
   # We use year_cur_params$hydro_end-1 since hydro_end is Oct 1 (00:00, i.e. as.Date(Oct 1)),
   # which means we can stop modeling after the (weather series) time step of Sep 30.
   # Same logic in the Southern Hemisphere (but with Apr 1 / Mar 31 instead of Oct 1 / Sep 30).
-  annual_start <- min(c(year_cur_params$hydro_start, year_data$massbal_annual_meas_cur$start_date, year_data$massbal_winter_meas_cur$start_date), na.rm = T)
-  annual_end   <- max(c(year_cur_params$hydro_end-1, year_data$massbal_annual_meas_cur$end_date))
+  annual_start <- min(c(year_cur_params$hydro_start, year_data$massbal_annual_meas_cur$start_date, year_data$massbal_winter_meas_cur$start_date, year_cur_params$fixed_winter_start), na.rm = T)
+  annual_end   <- max(c(year_cur_params$hydro_end-1, year_data$massbal_annual_meas_cur$end_date, year_cur_params$fixed_winter_end))
   
   winter_start <- NA
   winter_end   <- NA

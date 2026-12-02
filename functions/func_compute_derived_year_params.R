@@ -47,6 +47,14 @@ func_compute_derived_year_params <- function(year_data,
     year_cur_params$fixed_winter_end <- as.Date(paste0(year_data$year_cur-1, "/", run_params$massbal_fixed_winter_end), format = "%Y/%m/%d")
   }
   
+  # Guard against incorrect fixed winter period.
+  if (year_cur_params$fixed_winter_end <= year_cur_params$fixed_winter_start) {
+    func_customlog("Year ", year_data$year_cur, ": fixed winter period is defined wrong. fixed_winter_end must be later than fixed_winter_start.", level = 2)
+    func_customlog("        Current fixed winter period: ", year_cur_params$fixed_winter_start, " to ", year_cur_params$fixed_winter_end, level = 0)
+    func_customlog("        Please fix these.", level = 0)
+    func_stop()
+  }
+  
   
   
   # Pick year to start the data.frame of the daily parameter values.

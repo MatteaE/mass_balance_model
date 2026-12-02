@@ -738,6 +738,8 @@ func_do_processing <- function(dem_filepath,
       return(err_msg)
     }
     
+    # Extract again reference CRS in case we have assigned or repaired it just now.
+    reference_crs <- terra::crs(reference_l1, proj = TRUE)
     target_crs    <- reference_crs
     
     if (!(same.crs(dem_crs, reference_crs))) reproj_dem         <- TRUE

@@ -19,7 +19,7 @@ func_load_packages <- function(run_params) {
                     "gstat",        # IDW of snow probing data
                     "Rfast",        # rowSort() of the stake cells indices
                     "timeSeries",   # na.omit() of the band biases.
-                    "stats",        # uniroot()
+                    "stats",        # hclust() and others
                     "sf",           # st_read(), to load shapefile outlines.
                     "metR",         # geom_text_contour()
                     "ggplot2",      # Base plotting library
