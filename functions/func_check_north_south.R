@@ -48,6 +48,11 @@ func_check_north_south <- function(raster_blueprint,
     if (is.na(run_params$stake_end_earliest))          run_params$stake_end_earliest           <- "06/01"
     if (is.na(run_params$stake_end_latest))            run_params$stake_end_latest             <- "05/31"
   }
+
+  # Expand summer precipitation factor from 1 to 12 values,
+  # where "summer" is aware of the hemisphere we are in.
+  run_params$default_prec_summer_fact <- func_expand_prec_summer_fact(run_params$default_prec_summer_fact,
+                                                                      run_params$north_south)
   
   return(run_params)
   

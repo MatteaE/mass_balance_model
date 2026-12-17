@@ -37,6 +37,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
   avalanche$draining_fraction             <- list()
   avalanche$deposition_max                <- list()
   avalanche$elevation_sorted_ids          <- list()
+  avalanche$border_ids                    <- list()
   
   
   #### Fill data structures ####
@@ -170,10 +171,13 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
     # all the second row; the last cell is the bottom-right corner).
     # We exclude all cells along the border since their drainage is problematic.
     # Of course the glacier should not reach the grid border.
-    elevation_sorted_ids_raw <- sort(values(avalanche$elevation_proc[[grid_id]]), decreasing = TRUE, index.return = TRUE)[[2]]
-    elevation_ids_border <- unique(c(cellFromRowColCombine(avalanche$elevation_proc[[grid_id]], c(1, run_params$grid_nrow), 1:run_params$grid_ncol), cellFromRowColCombine(avalanche$elevation_proc[[grid_id]], 1:run_params$grid_nrow, c(1, run_params$grid_ncol))))
+    # Border cells are still stored so that the preserve_edges switch in func_avalanche()
+    # can do its thing.
+    elevation_sorted_ids_raw        <- sort(values(avalanche$elevation_proc[[grid_id]]), decreasing = TRUE, index.return = TRUE)[[2]]
+    elevation_ids_border            <- unique(c(cellFromRowColCombine(avalanche$elevation_proc[[grid_id]], c(1, run_params$grid_nrow), 1:run_params$grid_ncol),
+                                                cellFromRowColCombine(avalanche$elevation_proc[[grid_id]], 1:run_params$grid_nrow, c(1, run_params$grid_ncol))))
     avalanche$elevation_sorted_ids[[grid_id]] <- setdiff(elevation_sorted_ids_raw, elevation_ids_border)
-    
+    avalanche$border_ids[[grid_id]] <- elevation_ids_border
   }
   
   cat("  Finished computation of avalanche static grids.\n")

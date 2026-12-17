@@ -709,29 +709,23 @@ func_do_processing <- function(dem_filepath,
     
     reference_crs <- terra::crs(reference_l1, proj = TRUE)
     
-    # If the reference is a .grid file
-    # (e.g. which we have just produced),
-    # it has no CRS! So in that case we
-    # assume that the grid uses the UTM CRS
-    # of our choice.
+    # A reference grid without coordinate system is not supported.
     if (reference_crs == "") {
-      terra::crs(reference_l1) <- utm_crs
-    } else {
-      if (is.lonlat(reference_l1,
-                    perhaps = TRUE)) {
-        err_msg <- "The provided reference grid uses a longitude/latitude coordinate system. This is not supported, the grid should use projected metric coordinates."
-        cat("\n*** ERROR:", err_msg, "***\n")
-        return(err_msg)
-      }
-      
-      reference_l1 <- func_repair_rast_crs(reference_l1)
-      if (is.null(reference_l1)) {
-        err_msg <- "The coordinate system of the provided reference grid is not recognized."
-        cat("\n*** ERROR:", err_msg, "***\n")
-        return(err_msg)
-      }
+      err_msg <- "The provided reference grid has no coordinate system. Please provide a reference grid with a defined coordinate system (e.g., a GeoTIFF)."
+      cat("\n*** ERROR:", err_msg, "***\n")
+      return(err_msg)
     }
-    
+    if (is.lonlat(reference_l1, perhaps = TRUE)) {
+      err_msg <- "The provided reference grid uses a longitude/latitude coordinate system. This is not supported, the grid should use projected metric coordinates."
+      cat("\n*** ERROR:", err_msg, "***\n")
+      return(err_msg)
+    }
+    reference_l1 <- func_repair_rast_crs(reference_l1)
+    if (is.null(reference_l1)) {
+      err_msg <- "The coordinate system of the provided reference grid is not recognized."
+      cat("\n*** ERROR:", err_msg, "***\n")
+      return(err_msg)
+    }
     if (abs(xres(reference_l1) - yres(reference_l1)) > 1e-5) {
       err_msg <- "The provided reference grid has non-square cells. This is not supported."
       cat("\n*** ERROR:", err_msg, "***\n")
@@ -1323,40 +1317,40 @@ server <- function(input, output, session) {
     showModal(modalDialog(h3("Processing... See RStudio console for progress."), footer=NULL))
     
     
-    # Enforce sanitized glacier name.
+    
+    # Enforce sanitized glacier name. Nothing has been written yet, so on error there is nothing to clean up.
     glaciername_clean <- trimws(gsub("[^a-zA-Z0-9_-]", "", glaciername()))
-    if (glaciername_clean != glaciername()) {
+    outdir_staging    <- NULL
+    if ((glaciername_clean != glaciername()) || (nchar(glaciername_clean) == 0)) {
       processing_output <- paste0("The glacier name can only contain letters, numbers, and dashes/underscores. No spaces, no other symbols. Please fix it manually.")
       cat("\n*** ERROR:", processing_output, "***\n")
     } else {
-      # Processing is called here -----------------------------------------------------------------
+      # Write everything to a new staging folder; the final folder is touched only after full success.
+      outdir_staging <- file.path(getwd(), paste0("_tmp_make_input_", glaciername_clean, "_", format(Sys.time(), "%Y%m%d_%H%M%S")))
       processing_output <- tryCatch({
-        func_do_processing(demfilepath(), shpfilepath(), firnfilepath_sel, debrisfilepath_sel, referencefilepath_sel, input$buffersize, input$cellsize, input$checkbox_compute_radiation, file.path(glaciername()))
+        func_do_processing(demfilepath(), shpfilepath(), firnfilepath_sel, debrisfilepath_sel, referencefilepath_sel,
+                           input$buffersize, input$cellsize, input$checkbox_compute_radiation, outdir_staging)
       }, error = function(e) {
         paste0("Unexpected error: ", conditionMessage(e), " - please report this to the developers")
       })
     }
     
     if (processing_output == "0") {
-      modelyear_out <- sprintf("%.0f", modelyear()) # Fix in case the user supplied a fractional model year.
-      rename_status <- rep(FALSE, 6)
-      rename_status[1] <- file.rename(file.path(getwd(), glaciername(), "dhm", "dhm_glacier.tif"),
-                                      file.path(getwd(), glaciername(), "dhm", paste0("dhm_", glaciername(), "_", modelyear_out, ".tif")))
-      rename_status[2] <- file.rename(file.path(getwd(), glaciername(), "surftype", "surface_type_glacier.tif"),
-                                      file.path(getwd(), glaciername(), "surftype", paste0("surface_type_", glaciername(), "_", modelyear_out, ".tif")))
-      rename_status[3] <- file.rename(file.path(getwd(), glaciername(), "outline", "outline_glacier.shp"),
-                                      file.path(getwd(), glaciername(), "outline", paste0("outline_", glaciername(), "_", modelyear_out, ".shp")))
-      rename_status[4] <- file.rename(file.path(getwd(), glaciername(), "outline", "outline_glacier.shx"),
-                                      file.path(getwd(), glaciername(), "outline", paste0("outline_", glaciername(), "_", modelyear_out, ".shx")))
-      rename_status[5] <- file.rename(file.path(getwd(), glaciername(), "outline", "outline_glacier.prj"),
-                                      file.path(getwd(), glaciername(), "outline", paste0("outline_", glaciername(), "_", modelyear_out, ".prj")))
-      rename_status[6] <- file.rename(file.path(getwd(), glaciername(), "outline", "outline_glacier.dbf"),
-                                      file.path(getwd(), glaciername(), "outline", paste0("outline_", glaciername(), "_", modelyear_out, ".dbf")))
+      # Move staged files to <getwd()>/<name>/<subfolder>/ with final names
+      # (*_glacier.* -> *_<name>_<year>.*, incl. all outline sidecars and .cpg; radiation files unchanged).
+      modelyear_out <- sprintf("%.0f", modelyear())
+      outdir_final  <- file.path(getwd(), glaciername_clean)
+      files_from    <- c(file.path(outdir_staging, "dhm", "dhm_glacier.tif"),
+                         file.path(outdir_staging, "surftype", "surface_type_glacier.tif"),
+                         list.files(file.path(outdir_staging, "outline"), pattern = "^outline_glacier\\.", full.names = TRUE),
+                         list.files(file.path(outdir_staging, "radiation"), full.names = TRUE))
+      files_to      <- file.path(outdir_final, basename(dirname(files_from)),
+                                 sub("_glacier\\.", paste0("_", glaciername_clean, "_", modelyear_out, "."), basename(files_from)))
+      invisible(sapply(unique(dirname(files_to)), dir.create, recursive = TRUE, showWarnings = FALSE))
+      rename_status <- file.rename(files_from, files_to)
       
-      # Check whether file renaming succeeded - might
-      # fail if glacier name was malformed (Cyrillic?).
-      if (all(rename_status == TRUE)) {
-        
+      if (all(rename_status)) {
+        unlink(outdir_staging, recursive = TRUE)
         removeModal()
         showModal(modalDialog(h3("Processing finished -", strong(style="color: #00C000", "SUCCESS!")),
                               h3("Your new files are located here:"),
@@ -1366,16 +1360,16 @@ server <- function(input, output, session) {
                               div(style="margin:auto;margin-top:7%;width:20%;", modalButton(strong("Ok"))),
                               footer = NULL))
       } else {
-        processing_output <- "Calculations were successful, but there was a failure while writing the final files. Please check the glacier name and the writing permissions."
+        processing_output <- paste0("Calculations were successful, but some files could not be moved to the final folder. ",
+                                    "Please check the writing permissions. The files that were not moved are still in: ", outdir_staging)
+        outdir_staging <- NULL # Keep the staging folder: it still holds results.
       }
-      
-    } # End if processing_output was "0".
+    }
     
-    # We get here if the processing failed, or if the
-    # processing went well but the final file renaming failed.
     if (processing_output != "0") {
-      if (file.path(getwd(), glaciername()) != file.path(getwd())) { # Guard against somehow corrupted glaciername() to avoid wiping the utils/ folder.
-        unlink(file.path(getwd(), glaciername()), recursive = TRUE)
+      # Delete ONLY the staging folder created by this run - never the glacier folder.
+      if (!is.null(outdir_staging) && dir.exists(outdir_staging)) {
+        unlink(outdir_staging, recursive = TRUE)
       }
       showModal(modalDialog(h3("Processing ", strong(style="color: #FF0000", "FAILED!")),
                             h3("Information about the error:"),
@@ -1384,6 +1378,7 @@ server <- function(input, output, session) {
                             div(style="margin:auto;margin-top:7%;width:20%;", modalButton(strong("Ok, I try again"))),
                             footer=NULL))
     }
+    
   }) # End actions on start-processing button click.
   
 }

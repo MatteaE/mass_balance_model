@@ -57,14 +57,12 @@ func_load_outlines <- function(run_params) {
     # In case the outline already has a valid CRS, check that
     # it matches the user-defined one from run_params.
     # If it doesn't match, reproject with a warning.
-    crs_cur <- st_crs(outlines_out$outlines[[outline_id]])$epsg
-    if (is.finite(crs_cur)) {
-     
-      if (paste0("EPSG:", crs_cur) != run_params$grids_crs_epsg) {
-        func_customlog("Wrong coordinates system found in outline: ", basename(outline_paths[outline_id]), level = 1)
-        func_customlog("          It will be reprojected to the given parameter (", run_params$grids_crs_epsg, ")", level = 0)
-        outlines_out$outlines[[outline_id]] <- as(spTransform(outlines_out$outlines[[outline_id]], CRS(run_params$grids_crs_epsg)), "SpatialPolygons")
-      }
+    # An outline without any CRS is assumed to use run_params$grids_crs_epsg (assigned later with set.crs()).
+    crs_cur <- st_crs(outlines_out$outlines[[outline_id]])
+    if (!is.na(crs_cur) && !same.crs(crs_cur$wkt, run_params$grids_crs_epsg)) {
+      func_customlog("Wrong coordinates system found in outline: ", basename(outline_paths[outline_id]), level = 1)
+      func_customlog("          It will be reprojected to the given parameter (", run_params$grids_crs_epsg, ")", level = 0)
+      outlines_out$outlines[[outline_id]] <- as(spTransform(outlines_out$outlines[[outline_id]], CRS(run_params$grids_crs_epsg)), "SpatialPolygons")
     }
     
     

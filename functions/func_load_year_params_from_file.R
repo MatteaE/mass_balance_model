@@ -133,28 +133,17 @@ func_load_year_params_from_file <- function(year_data,
           
           # If a single value is provided, it is applied by default:
           # from May to September (Northern Hemisphere),
-          # from November to March (Southern Hemisphere)
-          if (length(val_tmp) == 1) {
-            if (run_params$north_south == "North") {
-              year_cur_params[[param_id_year_cur]] <- c(rep(1.0, 4),
-                                                        rep(val_tmp, 5),
-                                                        rep(1.0, 3))
-            } else {
-              year_cur_params[[param_id_year_cur]] <- c(rep(val_tmp, 3),
-                                                        rep(1.0, 7),
-                                                        rep(val_tmp, 2))
-            }
-            # Otherwise use all the provided monthly values
-          } else if (length(val_tmp) == 12) {
-            year_cur_params[[param_id_year_cur]] <- val_tmp
+          # from November to March (Southern Hemisphere).
+          if (length(val_tmp) %in% c(1, 12)) {
+            year_cur_params[[param_id_year_cur]] <- func_expand_prec_summer_fact(val_tmp,
+                                                                                 run_params$north_south)
           } else {
             func_customlog("Year ", year_data$year_cur, ": file-based parameter prec_summer_fact must have either 1 annual or 12 comma-separated monthly values.", level = 2)
             func_customlog("Value(s) provided: ", params_raw[param_id_raw,1], level = 0)
             func_stop()
-          }
-          
-          
-          
+          } # End else precipitation summer factor has not 1 or 12 elements.
+
+                    
           # Parameters temp_elegrad and prec_elegrad ----------------------------------------------
           # They can be numeric or character (12 comma-separated values).
         } else if (params_names_all[param_id_year_cur] %in% c("temp_elegrad", "prec_elegrad")) {

@@ -20,7 +20,7 @@
 # a whole year), with cell values of maybe 5000 (kg m-2)).
 # This addresses the discussion of Section 4.4 in Gruber (2007).
 # The preserve_edges switch makes the function put back the mass_initial value
-# at the edges, so that the output of func_avalanche has no NAs.
+# at the edges.
 func_avalanche <- function(run_params, grids_avalanche_cur, mass_initial_values, deposition_max_multiplier = 1.0, preserve_edges = TRUE) {
   
   deposition <- rast(grids_avalanche_cur$elevation_proc, vals = 0.0)
@@ -52,9 +52,12 @@ func_avalanche <- function(run_params, grids_avalanche_cur, mass_initial_values,
   
   mass_final_values <- mass_fixed + as.numeric(values(deposition))
   
+  # Outer frame cells are never processed by the transport routine
+  # as they are not included in grids_avalanche_cur$elevation_sorted_ids.
+  # If preserve_edges is TRUE, we restore their initial mass.
+  # NOTE: mass routed INTO the frame cells from the interior is lost.
   if (preserve_edges) {
-    ids_na_logi                    <- is.na(mass_final_values)
-    mass_final_values[ids_na_logi] <- mass_initial_values[ids_na_logi]
+    mass_final_values[grids_avalanche_cur$border_ids] <- mass_initial_values[grids_avalanche_cur$border_ids]
   }
   
   return(mass_final_values)

@@ -145,12 +145,12 @@ func_process_run_params <- function(run_params) {
     
     # . (8) Mass balance model main parameters ----------------
     default_prec_corr                  = 100,         # [%]: default precipitation correction in case no winter data or annual parameters are available.
-    default_prec_summer_fact           = 1,           # [-]: default multiplicative reduction of precipitation correction in summer. It can be either 1 number (applied from 1 May to 30 September), or 12 numbers (applied month_wise).
+    default_prec_summer_fact           = 1,           # [-]: default multiplicative reduction of precipitation correction in summer. It can be either 1 number (applied from 1 May to 30 September in the North, from 1 November to 31 March in the South), or 12 numbers (applied month_wise).
     default_prec_elegrad               = 0,           # [% (100 m)-1]: default altitudinal gradient of precipitation. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise). 
     default_temp_elegrad               = -0.65,       # [°C (100 m)-1]: default altitudinal gradient of air temperature. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise).
-    default_melt_factor                = 4.0,         # [mm w.e. C-1 d-1]: default melt factor for DDF model.
-    default_rad_fact_ice               = 0.8,         # [10^-3 mm w.e. C-1 h-1 (W m-2)-1]: default radiation factor for ice within DDF model.
-    default_rad_fact_snow              = 0.5,         # [10^-3 mm w.e. C-1 h-1 (W m-2)-1]: default radiation factor for snow within DDF model.
+    default_melt_factor                = 2.0,         # [mm w.e. C-1 d-1]: default melt factor for DDF model.
+    default_rad_fact_ice               = 0.4,         # [10^-3 mm w.e. C-1 h-1 (W m-2)-1]: default radiation factor for ice within DDF model.
+    default_rad_fact_snow              = 0.25,        # [10^-3 mm w.e. C-1 h-1 (W m-2)-1]: default radiation factor for snow within DDF model.
     nodata_years_automatic             = TRUE,        # [TRUE/FALSE]: if TRUE, the prec_corr/melt_factor/rad_fact_ice/rad_fact_snow parameters for years with no mass balance will be taken as the mean of the parameters optimized over the years with measured mass balance data (only IF there is no overriding value in an annual parameter file AND there is at least one year with measured mass balances). If FALSE, the parameters are taken from the defaults under run_params (only IF there is no overriding value in an annual parameter file).
     params_daily_interp                = "linear",    # ["constant"/"linear"]: how to interpolate the prec_summer_fact, prec_elegrad and temp_elegrad from 12 monthly values (if provided) to the daily series. "constant" is kept constant within each month, "linear" interpolates through the month midpoints.
     
@@ -365,16 +365,13 @@ func_process_run_params <- function(run_params) {
   
   # . Process parameters which can be monthly or annual -------------------------------------------
   # If we have just 1 value for the summer precipitation coefficient,
-  # apply it for May to September. Otherwise, use the 12 supplied values.
+  # it will be applied for the summer (May to September or November to March).
+  # This expansion happens later on (in func_check_north_south()), when the
+  # hemisphere is known.
+  # If 12 values are supplied, they are used as they are.
   if (!(length(run_params$default_prec_summer_fact) %in% c(1,12))) {
     func_customlog("Parameter default_prec_summer_fact in set_params.R must be either one single (annual) value, or 12 comma-separated monthly values. Value(s) provided: ", paste0(run_params$default_prec_summer_fact, collapse = " "), "\n", level = 2)
     func_stop()
-  } else {
-    if (length(run_params$default_prec_summer_fact) == 1) {
-      run_params$default_prec_summer_fact <- c(rep(1.0, 4),
-                                               rep(run_params$default_prec_summer_fact, 5),
-                                               rep(1.0, 3))
-    }
   }
   
   

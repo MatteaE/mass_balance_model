@@ -30,7 +30,7 @@ func_compute_massbal_colorscale_multiplier <- function(data_massbalance_annual,
   
   if (nrow(data_massbalance_annual_sim) > 0) {
     
-    mb_val <- as.numeric(quantile(abs(data_massbalance_annual$massbal), 0.9)) / 1e3
+    mb_val <- as.numeric(quantile(abs(data_massbalance_annual_sim$massbal), 0.9)) / 1e3
     
   } else {
     
@@ -40,7 +40,7 @@ func_compute_massbal_colorscale_multiplier <- function(data_massbalance_annual,
     for (year_id in 1:run_params$n_years) {
       year_cur <- run_params$years[year_id]
       ids_year <- which(data_weather_sim$year_hydro == year_cur)
-      prec_solid_annual_max[year_id] <- run_params$default_prec_corr/100 * mean(run_params$default_prec_summer_fact) * sum(data_weather_sim$precip[ids_year] * max(1, (1 + (ele_max[1,1] - run_params$weather_aws_elevation) * (run_params$default_prec_elegrad[data_weather_sim$month[ids_year]]) / 1e4)))
+      prec_solid_annual_max[year_id] <- run_params$default_prec_corr/100 * mean(run_params$default_prec_summer_fact) * sum(data_weather_sim$precip[ids_year] * pmax(1, (1 + (ele_max[1,1] - run_params$weather_aws_elevation) * (run_params$default_prec_elegrad[data_weather_sim$month[ids_year]]) / 1e4)))
     }
     # Empirical: with avalanches, we assume that maximum mass balance
     # to plot is 2 times the estimated 90th percentile of solid precipitation.
@@ -53,7 +53,7 @@ func_compute_massbal_colorscale_multiplier <- function(data_massbalance_annual,
     
   }
   
-  multiplier_id_best <- which.min(abs(mb_val - abs(run_params$mb_colorscale_breaks[1]) * multipliers_possible))
+  multiplier_id_best <- which.min(abs(mb_val - abs(run_params$mb_colorscale_breaks[1]) / run_params$output_mult * multipliers_possible))
   
   return(multipliers_possible[multiplier_id_best])
   
