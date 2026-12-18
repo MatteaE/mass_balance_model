@@ -213,6 +213,14 @@ func_process_run_params <- function(run_params) {
     
   )
   
+  run_params_unexpected <- setdiff(names(run_params), c(run_params_required,
+                                                        names(run_params_optional_defaults),
+                                                        "output_dirname",
+                                                        "dir_output_logs"))
+  if (length(run_params_unexpected) > 0) {
+    func_customlog("Received ", length(run_params_unexpected), " unexpected parameter(s). Please check the spelling in set_params. They are: ", paste0(run_params_unexpected, collapse = ", "), level = 2)
+    func_stop()
+  }
   
   # Set default values for missing parameters.
   run_params_missing             <- setdiff(names(run_params_optional_defaults), names(run_params))
@@ -370,7 +378,7 @@ func_process_run_params <- function(run_params) {
       if (is.na(param_val_in) || (param_val_in == "")) {
         run_params[[param_cur]] <- ""
         next
-        }
+      }
     } else if (is.na(param_val_in)) next
     run_params[[param_cur]] <- format(as.Date(paste0("2001/", param_val_in), format = "%Y/%m/%d"), format = "%m/%d")
     func_assert_na_param(paste0("run_params$", param_cur),
