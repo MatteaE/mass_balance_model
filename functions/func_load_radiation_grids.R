@@ -35,7 +35,7 @@ func_load_radiation_grids <- function(run_params,
   rad_abspath <- normalizePath(run_params$dir_data_radiation)
   
   # This will be TRUE only if the boot file is available
-  # AND the first grid from the boot file matches (within 1e-5)
+  # AND the first grid from the boot file matches (within 1e-3)
   # the first grid from the individual grid files.
   skip_loading_logi <- FALSE
   

@@ -192,7 +192,7 @@ func_process_run_params <- function(run_params) {
     
     
     # . (14) General output parameters -------------------------
-    save_simulation_RData              = FALSE,       # [TRUE/FALSE]: call save.image() at the end of the model run? Can be useful for debugging.
+    save_simulation_RData              = FALSE,       # [TRUE/FALSE]: save the environment at the end of the model run? Can be useful for debugging.
     overwrite_output                   = TRUE,        # [TRUE/FALSE]: what to do if the output directory is already there? TRUE: overwrite with warning. FALSE: stop with error
     output_grid_ext                    = ".tif",      # [".tif"/".asc"/...]: extension of the output grid files. Use ?writeFormats to check what is available. Common choices are ".tif" for GeoTiff, and ".asc" for ASCII grid.
     dem_write                          = TRUE,        # [TRUE/FALSE]: should the model write the annual used DEM to the output directory?
@@ -347,7 +347,11 @@ func_process_run_params <- function(run_params) {
   }
   
   
-  run_params$stakes_unknown_latest_start <- format(as.Date(run_params$stakes_unknown_latest_start, format = "%m/%d"), format = "%m/%d") # Same.
+  if (any(c(run_params$stakes_unknown_latest_start, run_params$massbal_fixed_winter_start, run_params$massbal_fixed_winter_end) %in% c("2/29", "02/29"))) {
+    func_customlog("Some date parameters are set to 29 February. This is very dangerous if the simulation period includes non-leap years. Please make sure this is intended.", level = 1)
+  }
+  
+  run_params$stakes_unknown_latest_start <- format(as.Date(run_params$stakes_unknown_latest_start, format = "%m/%d"), format = "%m/%d")
   
   run_params$massbal_fixed_winter_start  <- format(as.Date(run_params$massbal_fixed_winter_start, format = "%m/%d"), format = "%m/%d")
   run_params$massbal_fixed_winter_end    <- format(as.Date(run_params$massbal_fixed_winter_end, format = "%m/%d"), format = "%m/%d")

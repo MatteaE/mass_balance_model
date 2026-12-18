@@ -83,7 +83,7 @@ func_process_winter <- function(year_data,
       
       year_data$mod_output_winter_cur$avalanche_stakes_net <- avalanche_stakes_net
       
-      ids_aval <- which(abs(avalanche_stakes_net) > 0)
+      ids_aval <- which(abs(avalanche_stakes_net) > run_params$avalanche_effect_threshold)
       if (length(ids_aval) > 0) {
         
         winter_stakes_avalanche_df <- year_data$massbal_winter_meas_cur[,c("id", "start_date", "end_date", "x", "y", "z_dem", "massbal")]

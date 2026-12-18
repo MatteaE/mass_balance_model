@@ -32,9 +32,9 @@ func_compute_modeling_periods <- function(year_data, run_params, year_cur_params
   # "end of previous ablation season" i.e. mass balance minimum.
   # NOTE: we don't change the modeling period to include stakes
   # which start at NA. So if the mass balance minimum happens
-  # before Sep 30 of the previous year and there isn't a measurement
+  # before the start of the simulation and there isn't a measurement
   # before that date, the starting date of those stakes will be
-  # set at Sep 30.
+  # set at the start of the simulation.
   # We use year_cur_params$hydro_end-1 since hydro_end is Oct 1 (00:00, i.e. as.Date(Oct 1)),
   # which means we can stop modeling after the (weather series) time step of Sep 30.
   # Same logic in the Southern Hemisphere (but with Apr 1 / Mar 31 instead of Oct 1 / Sep 30).

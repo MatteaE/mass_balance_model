@@ -55,7 +55,7 @@ run_params <- list(
   curvature_effect_limit             = 0.5,                # [-]: maximum effect of curvature, i.e. the curvature multiplier will be within [1 ± curvature_effect_limit]. Only values between 0 and 1 make sense.
   
   elevation_effect_threshold         = 4500,               # [m asl]: elevation above which snow accumulation decreases (wind effect). If NA, it is estimated automatically as 95th percentile of the values in the first DEM grid.
-  elevation_effect_fact              = 1.0,                # [-]: strength of snow accumulation decrease at very high altitude. Only values between 0 and 1 make sense. At 0 accumulation does not decrease, at 1 accumulation decreases to 0 at the highest point in the DEM.
+  elevation_effect_fact              = 1.0,                # [-]: strength of snow accumulation decrease at very high altitude. Only values between 0 and 1 make sense. At 0 accumulation does not decrease, at 1 accumulation decreases to 0 at the highest point in the DHM.
   
   topographic_snowdist_fact          = 1.0,                # [-]: importance (multiplier) of topographic snow distribution. 0 = no topographic control on the relative snow distribution. 1 = full-strength topographic control on the relative snow distribution.
   
@@ -77,7 +77,7 @@ run_params <- list(
   deposition_mass_lim                = 2000,               # [mm w.e.]: maximum snow deposition in a (flat) cell during an avalanche. A lower value makes avalanches travel farther. Called D_lim in Gruber (2007).
   movable_slope_lim_lower            = 30,                 # [°]: above this slope value, there is a linearly increasing movable fraction in the initial mass distribution, for avalanches. A lower value makes avalanches start also on more gentle slopes.
   movable_slope_lim_upper            = 70,                 # [°]: above this slope value, all input snow is movable in the avalanche routine.
-  model_avalanche_dates              = c("3/31", "5/31"),  # [month/day in "quotes"]: one or more dates for avalanches during the simulation. To skip avalanches, use NA or do not provide this parameter.
+  model_avalanche_dates              = c("3/31", "5/31"),  # [month/day in "quotes"]: one or more dates for avalanches during the simulation. To skip avalanches, use "" or do not provide this parameter.
   
   
   # . (7) Initial snow cover parameters -------------------
@@ -136,7 +136,7 @@ run_params <- list(
   
   
   # . (14) General output parameters ----------------------
-  save_simulation_RData              = FALSE,              # [TRUE/FALSE]: call save.image() at the end of the model run? Can be useful for debugging.
+  save_simulation_RData              = FALSE,              # [TRUE/FALSE]: save the environment at the end of the model run? Can be useful for debugging.
   overwrite_output                   = TRUE,               # [TRUE/FALSE]: what to do if the output directory is already there? TRUE: overwrite with warning. FALSE: stop with error
   output_grid_ext                    = ".tif",             # [".tif"/".asc"/...]: extension of the output grid files. Use ?writeFormats to check what is available. Common choices are ".tif" for GeoTiff, and ".asc" for ASCII grid.
   dem_write                          = TRUE,               # [TRUE/FALSE]: should the model write the annual used DEM to the output directory?

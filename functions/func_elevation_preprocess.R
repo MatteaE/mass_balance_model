@@ -35,7 +35,7 @@ func_elevation_preprocess <- function(run_params,
     
   }
   
-  if (n_flat_iter > n_flat_max) {
+  if (length(ids_patch_flat) > 0) {
     func_customlog("DEM processing failed: flat patches still present after hitting the iteration cap (n = ", n_flat_iter-1, ").", level = 2)
     func_customlog("        Please manually fix the flat patches in the DEM, or provide a DEM with correct hydrological (avalanche) routing.", level = 0)
     func_stop()

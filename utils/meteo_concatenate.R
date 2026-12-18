@@ -2,10 +2,10 @@
 # This program takes one folder and concatenates all text files inside into a single file.        #
 # It is used for example to make one single file out of (e.g.) daily meteorological data files.   #
 # NOTES:                                                                                          #
-# 1. The program discards the first row of each file, which is assumed to be a title/header.      #
+# 1. The program discards the specified number of title/header rows.                              #
 # 2. The files are NOT CHECKED at all. Make sure that they are in a suitable format.              #
 # Author: Enrico Mattea (University of Fribourg)                                                  #
-# Latest change: 2022/10/27                                                                       #
+# Latest change: 2026/12/18                                                                       #
 ################################################################################################### 
 
 suppressPackageStartupMessages(library(shinyFiles))
@@ -132,10 +132,10 @@ server <- function(input, output, session) {
   
   # Disable "RUN!" button if the required input is missing.
   # NOTE: isTruthy(as.integer("a")) is FALSE.
-  # This, together with the definition of firstrow_T above,
+  # This, together with the definition of headerlines_n above,
   # does the job of sanitizing the input for us.
   observe({
-    toggleState("startprocessing", isTruthy(input_dir()))
+    toggleState("startprocessing", isTruthy(input_dir()) && isTruthy(headerlines_n()))
   })
   
   # Show the user which input has been provided and which is still missing.

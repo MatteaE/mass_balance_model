@@ -38,8 +38,8 @@ func_write_daily_grids_worker <- function(year_data,
   # we have to decide whether it refers to YYYY-1 or to YYYY.
   # See description of daily_massbal_winter_refdate and daily_massbal_annual_refdate in func_process_run_params().
   if (run_params[[paste0("daily_massbal_", period_sel, "_refdate")]] != "") {
-    date_ref <- c(as.Date(paste0(year_data$year_cur-1, "/", run_params[[paste0("daily_massbal_", period_sel, "_refdate")]])),
-                  as.Date(paste0(year_data$year_cur, "/", run_params[[paste0("daily_massbal_", period_sel, "_refdate")]])))
+    date_ref <- c(as.Date(paste0(year_data$year_cur-1, "/", run_params[[paste0("daily_massbal_", period_sel, "_refdate")]]), format = "%Y/%m/%d"),
+                  as.Date(paste0(year_data$year_cur, "/", run_params[[paste0("daily_massbal_", period_sel, "_refdate")]]), format = "%Y/%m/%d"))
     if (all(is.na(date_ref))) {
       func_customlog("Wrong value for parameter ", paste0("daily_massbal_", period_sel, "_refdate"), " - please check.", level = 2)
       func_stop()

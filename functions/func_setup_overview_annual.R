@@ -11,7 +11,6 @@ func_setup_overview_annual <- function(run_params) {
   
   # Here we put:
   # - the summary_df with annual summary values
-  # - the areaplots_list with the annual area plots to be put in the overview_areaplot.pdf
   # - the daily_data_list with the daily glacier-wide values, used for the last overview plot.
   overview_annual <- list()
 
@@ -49,7 +48,7 @@ func_setup_overview_annual <- function(run_params) {
                                            abl_grad_mod                = NA_real_, # Modeled ablation gradient, as plotted (final optimized annual simulation)
                                            year_has_annual_data        = FALSE, # If TRUE, it means we have run the annual optimization and there is an "annual measurement period"
                                            year_process_winter         = FALSE, # If TRUE, it means we have run the winter optimization and there is a "winter measurement period"
-                                           year_starting_swe_available = FALSE) # This is used to optionally enable re-using of the modeled SWE as starting condition for a modeled year. If swe_prev_available[year_id] is TRUE, then year_id can use as starting condition the model output of (year_id-1).
+                                           year_starting_swe_available = FALSE) # This is used to optionally enable re-using of the modeled SWE as starting condition for a modeled year. If year_starting_swe_available[year_id] is TRUE, then year_id can use as starting condition the model output of (year_id-1).
   
   # Here we will put daily data for the overview plot
   # of cumulative daily glacierwide mass balance.

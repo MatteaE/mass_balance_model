@@ -42,8 +42,7 @@ func_find_input_files_single <- function(run_params,
   dir_files_all_names_only       <- basename(dir_files_all_with_subdir_path) # Needed in case we find files in subdirs.
   dir_files_n                    <- length(dir_files_all_names_only)
   
-  # Matrix 1 row per year, 1 column per extension (currently 3 allowed
-  # extensions: .tif, .grid and .asc, in order of preference).
+  # This matrix has 1 row per year, 1 column per extension.
   # We handle the unlikely case in which there are two grids with same name
   # except for the extension, we prefer the extension which comes first in the
   # filename_extensions character vector.

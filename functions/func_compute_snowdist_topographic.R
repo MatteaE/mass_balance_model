@@ -30,7 +30,7 @@ func_compute_snowdist_topographic <- function(run_params, data_dhms, data_dems) 
     #### Curvature factor (lower accumulation on convex surfaces, higher on concave) ####
     # In the original IDL implementation, the curvature multiplication factor
     # is (1 - x), with x linearly dependent on the terrain curvature up to a cutoff:
-    # curvature values at or exceeding ±threshold produce an x = ±0.5.
+    # curvature values at or exceeding ±threshold produce an x = ±curvature_effect_limit (default: 0.5).
     # threshold is currently the smaller of the two curvature extremes (abs(max) and abs(min))
     # reduced by a tunable factor (default 1.2), so that both 1.5 and 0.5 are reached (even with some margin!)
     # in the curvature multiplication factor (arbitrary!).

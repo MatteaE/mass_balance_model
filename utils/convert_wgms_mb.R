@@ -1,5 +1,5 @@
 ###################################################################################################
-# This program takes the mass_balance_points.csv file from WGMS and extracts annual and winter    #
+# This program takes the mass_balance_point.csv file from WGMS and extracts annual and winter     #
 # mass balance points for the selected glacier, in a format suitable for DMBSim.                  #
 # It only includes points which do have coordinates (many do not).                                #
 # Author: Enrico Mattea (University of Fribourg)                                                  #

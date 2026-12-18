@@ -9,10 +9,10 @@
 
 
 # This function adds to year_data a numeric vector of weights (one element per mass balance point).
-# If compute_loo is TRUE, it also adds a matrix with one column per mass balance point and nrow(xy_mat) + 1 rows:
-# the first row is the set of weights for the full set of mass balance points; the second row is the set of weights for
-# the first LOO set (i.e., removing the first mass balance point - its own weight is 0, and the weights of the
-# neighboring points are a bit higher since they conquer its Voronoi cell).
+# If compute_loo is TRUE, it also adds a matrix with one column per mass balance point and nrow(xy_mat) rows:
+# the first row is the set of weights for the first LOO set (i.e., removing the first mass balance point - its
+# own weight is 0, and the weights of the neighboring points are a bit higher than in the full set since they
+# take over its Voronoi cell).
 # The weights are always normalized to average 1 (i.e. sum = nrow(massbal points)).
 
 func_compute_massbal_weights <- function(run_params,
@@ -57,7 +57,7 @@ func_compute_massbal_weights <- function(run_params,
   areas_main <- expanse(voronoi_cells_main_v)
   
   # This formula does:
-  # - normalization of weights to average 1.0 (i.e., they sum to nstakes-1)
+  # - normalization of weights to average 1.0 (i.e., they sum to nstakes)
   # - linear interpolation between 1.0 and the computed weight,
   # according to period-appropriate optim_<winter,annual>_areaweight_fact.
   weights_main <- rep(1.0, nrow(massbal_cur)) + ((areas_main * nrow(massbal_cur) / sum(areas_main)) - 1.0) * run_params[[paste0("optim_", massbal_type, "_areaweight_fact")]]

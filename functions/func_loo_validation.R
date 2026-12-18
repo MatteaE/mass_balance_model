@@ -47,17 +47,17 @@
 # Algorithm:
 # Receive the starting df_runs_biases of previous (main) model runs (with point biases) from the main model run (>=2 iterations/rows, by design)
 # Initialize the df_loo_out data frame (one row per point, empty/NA except point id)
-# Compute the initial df_loo_biases data frame
-# Run a first check in df_loo_biases: find any cells where the LOO bias is <= 1 mm w.e. and mark any such lucky early solves (for which any of the main model runs were already LOO solutions; use iterations_n = 0 and appropriate run_id)
+# Compute the initial loo_set_biases_mat
+# Run a first check in loo_set_biases_mat: find any cells where the LOO bias is < optim_bias_threshold (default 1 mm w.e.) and mark any such lucky early solves (for which any of the main model runs were already LOO solutions; use iterations_n = 0 and appropriate run_id)
 # Define iterations_cur_n = 0, used to check the number of iterations needed to solve each point
 # Loop over points still missing a LOO result. For the current point j:
 #   Increase iterations_cur_n by one
-#   Find in the df_loo_biases (in the column of the current point) the two cell values with lowest absolute LOO bias, compute (secant) derivative of LOO bias w.r.t. multiplier and use it to predict the multiplier value for which LOO bias should be 0
+#   Find in the loo_set_biases_mat (in the column of the current point) the two cell values with lowest absolute LOO bias, compute (secant) derivative of LOO bias w.r.t. multiplier and use it to predict the multiplier value for which LOO bias should be 0
 #      If the two selected runs for secant calculation were previously used, switch to bracketing instead (i.e., take cell values with lowest absolute value and opposite signs, which are guaranteed to exist at this stage)
 #      If we have hit the iteration limit for the current target point, it means it is problematic (happens with avalanches - bias can jump, and a jump at a high-weight stake can prevent convergence of the whole LOO set). In that case just take the lowest-absolute-LOO-bias result for that stake and issue a warning.
 #   Perform a model run at that correction factor value
 #   Append the new row (with individual point biases) to the df_runs_biases data frame
-#   Compute a new row of the df_loo_biases data frame, see if there are any new solved (abs < 1.0 mm) values which weren't previously done; if j is one of them, set its iterations_n to iterations_cur_n and then reset iterations_cur_n to 0
+#   Compute a new row of the loo_set_biases_mat data frame, see if there are any new solved (abs < 1.0 mm) values which weren't previously done; if j is one of them, set its iterations_n to iterations_cur_n and then reset iterations_cur_n to 0
 #   Check which one is the next unsolved point (either still j or another one) and go towards it at the next iteration (if the next point is still j then we just keep moving towards it, otherwise we just move towards another point)
 #   If there are no more unsolved points, exit (return a list: df_runs_smb, df_runs_biases, df_loo_out)
 
@@ -121,7 +121,7 @@ func_loo_validation <- function(run_params, year_cur_params, year_data,
     # (the one whose best model realization so far is still the farthest
     # from 0 in terms of LOO-set bias). This allows to explore the parameter
     # space faster, reducing the number of required iterations.
-    stake_tgt_id <- stakes_to_solve_ids[which.max(colMins(abs(loo_set_biases_mat[,stakes_to_solve_ids,drop = FALSE])))]
+    stake_tgt_id <- stakes_to_solve_ids[which.max(Rfast::colMins(abs(loo_set_biases_mat[,stakes_to_solve_ids,drop = FALSE]), value = TRUE))]
     
     
     # Update iteration numbers.

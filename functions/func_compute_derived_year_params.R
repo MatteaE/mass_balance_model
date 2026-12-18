@@ -4,8 +4,8 @@
 #                 resolution, optimizing model parameters towards the best fit with point         #
 #                 mass balance measurements.                                                      #
 #                 This file contains the code to compute the derived year parameters:             #
-#                 the ratio of snow/ice radiation factors the year modeling periods, and          #
-#                 the series of daily "prec_summer_fact".                                         #
+#                 the ratio of snow/ice radiation factors, the hydrological/fixed-winter bounds,  #
+#                 and the daily parameter series.                                                 #
 #                 This code is called at the end of the year parameters loading.                  #
 ###################################################################################################
 

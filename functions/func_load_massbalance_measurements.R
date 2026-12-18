@@ -6,7 +6,7 @@
 #                 This file contains the loading routine for the point mass balance measurements. #
 #                 load_what controls whether we load annual mass balance or winter mass balance.  #
 #                 As output we get a data.frame:                                                  #
-#                   id start_date end_date x y z dh_cm density                                    #
+#                   id start_date end_date x y z massbal                                          #
 #                 start_date = NA is interpreted as <end of previous ablation season>, useful     #
 #                 for probe/snowpit measurements.                                                 #
 ################################################################################################### 
@@ -130,7 +130,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("        Please adjust it in set_params or fix the dates in the mass balance file: ", massbalance_path, level = 0)
     func_customlog("        The first wrong value is: ", format(data_massbalance$start_date[ids_duration_bad[1]], "%d.%m.%Y"),
                    " to ", format(data_massbalance$end_date[ids_duration_bad[1]], "%d.%m.%Y"),
-                   " (interval of ", data_massbalance$end_date[ids_duration_bad[1]]-data_massbalance$start[ids_duration_bad[1]],
+                   " (interval of ", data_massbalance$end_date[ids_duration_bad[1]]-data_massbalance$start_date[ids_duration_bad[1]],
                    " days, point id ", data_massbalance$id[ids_duration_bad[1]], " at line ", ids_duration_bad[1], ")", level = 0)
     func_stop()
   }

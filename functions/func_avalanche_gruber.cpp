@@ -3,8 +3,7 @@
 //# Description:    this program models the distributed mass balance of a glacier at daily          #
 //#                 resolution, optimizing model parameters towards the best fit with point         #
 //#                 mass balance measurements.                                                      #
-//#                 This file contains the computation of a grid of relative (normalized)           #
-//#                 snow distribution from elevation, slope and curvature.                          #
+//#                 This file contains the avalanche mass transport routine of Gruber (2007).       #
 //###################################################################################################
 
 #include <Rcpp.h>

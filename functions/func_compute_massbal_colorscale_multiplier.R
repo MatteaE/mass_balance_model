@@ -16,7 +16,7 @@
 #   Find closest multiplier of the default color scale breaks which puts the 90th percentile at the end of the scale.
 # If no measurements are present,
 #   Look at the weather series
-#   Aggregate AWS solid precipitation over each year
+#   Aggregate AWS total precipitation over each year
 #   Find the 90th percentile and repeat.
 
 func_compute_massbal_colorscale_multiplier <- function(data_massbalance_annual,
@@ -43,7 +43,7 @@ func_compute_massbal_colorscale_multiplier <- function(data_massbalance_annual,
       prec_solid_annual_max[year_id] <- run_params$default_prec_corr/100 * mean(run_params$default_prec_summer_fact) * sum(data_weather_sim$precip[ids_year] * pmax(1, (1 + (ele_max[1,1] - run_params$weather_aws_elevation) * (run_params$default_prec_elegrad[data_weather_sim$month[ids_year]]) / 1e4)))
     }
     # Empirical: with avalanches, we assume that maximum mass balance
-    # to plot is 2 times the estimated 90th percentile of solid precipitation.
+    # to plot is 2 times the estimated 90th percentile of total precipitation.
     mb_val <- 2 * as.numeric(quantile(prec_solid_annual_max, 0.9)) / 1e3
     
     # Fallback for pathological NA cases (there shouldn't be any).

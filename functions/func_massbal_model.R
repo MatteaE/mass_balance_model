@@ -7,9 +7,6 @@
 #                 (winter or year).                                                               #
 ###################################################################################################
 
-# NOTE: this R implementation is actually quite fast.
-# The C++ implementation (under directory old/) is
-# slower, so we keep this one.
 
 # year_cur_params include the melt/accumulation model parameters which we will optimize!
 # (For the first iteration we take the ones loaded from file).

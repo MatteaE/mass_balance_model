@@ -1,8 +1,8 @@
 ###################################################################################################
 # This program takes two files (temperature and precipitation) with sub-daily resolution and      #
-# produces daily aggregates suitable for use with the glacier mass balance model DMBSim v1.0.     #
+# produces daily aggregates suitable for use with the glacier mass balance model DMBSim v3.0.     #
 # Author: Enrico Mattea (University of Fribourg)                                                  #
-# Latest change: 2023/10/17                                                                       #
+# Latest change: 2026/12/18                                                                       #
 ###################################################################################################
 
 # Algorithm:
@@ -817,14 +817,14 @@ func_do_processing <- function(process_params_T,
 ui <- fluidPage(useShinyjs(),
                 
                 # . App title and description ----
-                titlePanel("Aggregate meteo data for DMBSim v1.0"),
+                titlePanel("Aggregate meteo data for DMBSim v3.0"),
                 
                 checkboxInput("checkbox_show_help_text", "Show help text", FALSE),
                 
                 # . . Help text which can be shown by ticking a checkbox.
                 conditionalPanel(condition = "input.checkbox_show_help_text == 1",
                                  h5(style="text-align: justify; margin-top: 0px; margin-bottom: 5px;",
-                                    em("This program aggregates meteorological series of temperature and precipitation: from sub-daily frequency (also irregular) to daily. The output file can be directly used as input for the glacier mass balance model DMBSim v1.0.")),
+                                    em("This program aggregates meteorological series of temperature and precipitation: from sub-daily frequency (also irregular) to daily. The output file can be directly used as input for the glacier mass balance model DMBSim v3.0.")),
                                  p(),
                                  h5(style="text-align: justify; margin-top: 0px; margin-bottom: 5px;",
                                     em("As"), strong(" INPUT DATA "), em("please provide:")),

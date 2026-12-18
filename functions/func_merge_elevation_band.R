@@ -12,7 +12,7 @@
 func_merge_elevation_band <- function(ele_bands,
                                       band_to_merge_id) {
   
-  ele_bands_neigh_ids <- setdiff(clamp(band_to_merge_id + c(-1,1), 1, nrow(ele_bands), useValues = TRUE), band_to_merge_id)
+  ele_bands_neigh_ids <- setdiff(clamp(band_to_merge_id + c(-1,1), 1, nrow(ele_bands), values = TRUE), band_to_merge_id)
   ele_bands_neigh_sizes <- ele_bands$extent[ele_bands_neigh_ids]
   ele_bands_neigh_smaller_id <- ele_bands_neigh_ids[which.min(ele_bands_neigh_sizes)]
   if (ele_bands_neigh_smaller_id < band_to_merge_id) {

@@ -264,10 +264,10 @@ func_run_model <- function(run_params) {
   overview_annual$data_weather <- data_all$data_weather
   func_plot_write_overview(overview_annual,
                            run_params)
-  
   if (run_params$save_simulation_RData == TRUE) {
-    cat("\n** Saving entire simulation output to file model_output.RData... **\n")
-    save(list = ls(all.names = TRUE), file = "model_output.RData", envir = environment())
+    rdata_out_p <- file.path(run_params$output_dirname, "model_output.RData")
+    cat("\n** Saving entire simulation output to file", paste0(rdata_out_p, "... **\n"))
+    save(list = ls(all.names = TRUE), file = rdata_out_p, envir = environment())
     
   }
   

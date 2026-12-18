@@ -13,8 +13,8 @@
 # Else, if stake elevations are h1, h2, ..., hN:
 # first create bands [h1-50m, (h1+h2)/2]; [(h1+h2)/2, (h2+h3)/2]; ...; [(hN-1+hN)/2, hN+50m].
 # Then compute bands vertical extent.
-# While there are bands whose vertical extent is smaller than 50 m, merge them
-# with the smaller of the two neighbors.
+# While there are bands whose vertical extent is smaller than run_params$ele_bands_auto_min_extent,
+# merge them with the smaller of the two neighbors.
 # While there are bands whose vertical extent is smaller than q25-1.5*IQR
 # (recompute at each iteration), merge them (same logic as above).
 # At the end of this, if there are fewer than 3 bands give up,

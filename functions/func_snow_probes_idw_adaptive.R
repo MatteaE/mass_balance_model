@@ -17,7 +17,7 @@ func_snow_probes_idw_adaptive <- function(snow_probes_df,
   x_grid <- setValues(ref_grid, crds_m[,1])
   y_grid <- setValues(ref_grid, crds_m[,2])
   
-  # Multi-band raster, one band per cell
+  # Multi-band raster, one band per snow point.
   r1 <- sqrt((x_grid - snow_probes_df$x)^2 + (y_grid - snow_probes_df$y)^2)
   
   # We progressively enlarge the search radius

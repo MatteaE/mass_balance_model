@@ -61,14 +61,27 @@ func_plot_write_overview <- function(overview_annual,
   if (run_params$plots_annual_skip_logi == FALSE) {
     # Save to a separate file the annual maps of hydrological mass balance.
     # We extract them from the annual PDFs and merge them.
+    # The extraction creates a temporary PDF file.
+    # We make sure that it does not overwrite anything
+    # (we check for file name and append the microseconds since epoch to the name).
     overview_areaplot_pdf_path <- file.path(run_params$output_dirname, "overview_areaplot.pdf")
     for (year_id in 1:run_params$n_years) {
       annual_pdf_path <- file.path(run_params$output_dirname, "annual_results", paste0("massbalance_", run_params$years[year_id], ".pdf"))
+      
       # Extract first page of the annual PDF (i.e. hydro mass balance map).
-      invisible(pdf_subset(annual_pdf_path, pages = 1, output = paste0("hydro_mb_", year_id, ".pdf")))
+      op <- options("digits.secs")
+      options("digits.secs" = 6)
+      name_suf <- as.character(1e6*as.numeric(Sys.time()))
+      tmp_p <- paste0("hydro_mb_", year_id, "_", name_suf, ".pdf")
+      while (file.exists(tmp_p)) {
+        name_suf <- as.character(1e6*as.numeric(Sys.time()))
+        tmp_p <- paste0("hydro_mb_", year_id, "_", name_suf, ".pdf")
+      }
+      invisible(pdf_subset(annual_pdf_path, pages = 1, output = tmp_p))
+      options("digits.secs" = op$digits.secs)
     }
-    invisible(pdf_combine(paste0("hydro_mb_", 1:run_params$n_years, ".pdf"), output = overview_areaplot_pdf_path))
-    invisible(file.remove(paste0("hydro_mb_", 1:run_params$n_years, ".pdf")))
+    invisible(pdf_combine(tmp_p, output = overview_areaplot_pdf_path))
+    invisible(file.remove(tmp_p))
   }
   
 }

@@ -175,7 +175,7 @@ func_write_year_output <- function(year_data,
   
   
   # Modeled daily series of cumulative mass balance and SWE at the user-defined points ------------
-  if (year_data$npoints_daily > 0) {
+  if (year_data$npoints_daily_out > 0) {
     
     dir.create(file.path(run_params$out_daily_dirpath), recursive = TRUE, showWarnings = FALSE)
     

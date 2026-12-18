@@ -79,15 +79,22 @@ func_select_year_mb_measurements <- function(data_massbal,
   # would be acceptable, which might include some short-term
   # early winter observations from the following year - those would then
   # be included twice!).
-  end_date_max <- as.Date(paste0(end_latest_year, "/", run_params$stake_end_latest))
+  end_date_max <- as.Date(paste0(end_latest_year, "/", run_params$stake_end_latest), format = "%Y/%m/%d")
   if (period_sel == "winter") {
-    end_date_max <- min(end_date_max, as.Date(paste0(year, "/", run_params$hydro_end_mmdd)))
+    end_date_max <- min(end_date_max, as.Date(paste0(year, "/", run_params$hydro_end_mmdd), format = "%Y/%m/%d"))
   }
-                          
+  end_date_min <- as.Date(paste0(end_earliest_year, "/", run_params$stake_end_earliest), format = "%Y/%m/%d")
+  
+  func_assert_na_param("end_date_max",
+                       params_to_check = c("stake_end_latest", "hydro_end_mmdd"),
+                       year = year)
+  func_assert_na_param("end_date_min",
+                       params_to_check = c("stake_end_earliest"),
+                       year = year)
   
   
   # Make a sequence of allowed observation-end dates and check which measurements belong to it.
-  end_dates_allowed <- seq.Date(as.Date(paste0(end_earliest_year, "/", run_params$stake_end_earliest)),
+  end_dates_allowed <- seq.Date(end_date_min,
                                 end_date_max,
                                 "1 day")
   

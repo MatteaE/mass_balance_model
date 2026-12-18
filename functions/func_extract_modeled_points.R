@@ -6,8 +6,8 @@
 #                 This file contains the routine to extract the modeled series for a set of       #
 #                 points, identified by their points_cells (four surrounding cells) and dx/dy,    #
 #                 after running a simulation. Extraction uses bilinear interpolation.             #
-#                 We have verified that the result corresponds exactly to                         #
-#                 raster::extract(..., method = "bilinear"), but much faster since we avoid the   #
+#                 We have verified that the result corresponds exactly (except at the edges) to   #
+#                 terra::extract(..., method = "bilinear"), but much faster since we avoid the    #
 #                 conversions to raster.                                                          #
 #                 Points can be annual stakes, winter stakes, or user-defined points.             #
 ###################################################################################################
