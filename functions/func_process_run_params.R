@@ -366,7 +366,12 @@ func_process_run_params <- function(run_params) {
       func_customlog("Parameter ", param_cur, " must be a single month/day value (provided: ", paste0(param_val_in, collapse = " "), ").", level = 2)
       func_stop()
     }
-    if (is.na(param_val_in) || (param_val_in == "")) next
+    if (param_cur %in% c("daily_massbal_winter_refdate", "daily_massbal_annual_refdate")) {
+      if (is.na(param_val_in) || (param_val_in == "")) {
+        run_params[[param_cur]] <- ""
+        next
+        }
+    } else if (is.na(param_val_in)) next
     run_params[[param_cur]] <- format(as.Date(paste0("2001/", param_val_in), format = "%Y/%m/%d"), format = "%m/%d")
     func_assert_na_param(paste0("run_params$", param_cur),
                          params_to_check = paste0(param_cur, " (expected \"month/day\", 29 February is not allowed)"),

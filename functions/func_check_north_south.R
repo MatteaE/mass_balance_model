@@ -34,7 +34,7 @@ func_check_north_south <- function(raster_blueprint,
     # In case of multi-annual observation periods, it refers to the most recent instance of this date within the simulation.
     if (is.na(run_params$stakes_unknown_latest_start)) run_params$stakes_unknown_latest_start  <- "02/28"
 
-    # See func_process_run_params and func_select_year_mb_measurements for an explanation of these two.
+    # See func_process_run_params, func_select_year_mb_measurements, and func_compute_mb_end_window for an explanation of these two parameters.
     if (is.na(run_params$stake_end_earliest))          run_params$stake_end_earliest           <- "12/01"
     if (is.na(run_params$stake_end_latest))            run_params$stake_end_latest             <- "11/30"
     

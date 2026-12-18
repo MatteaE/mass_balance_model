@@ -53,12 +53,12 @@
 #   Find in the loo_set_biases_mat (in the column of the current point) the two cell values with lowest absolute LOO bias, compute (secant) derivative of LOO bias w.r.t. multiplier and use it to predict the multiplier value for which LOO bias should be 0
 #      If the two selected runs for secant calculation were previously used, switch to bracketing instead (i.e., take cell values with lowest absolute value and opposite signs, which are guaranteed to exist at this stage)
 #      If we have hit the iteration limit for the current target point, it means it is problematic (happens with avalanches - bias can jump, and a jump at a high-weight stake can prevent convergence of the whole LOO set). In that case just take the lowest-absolute-LOO-bias result for that stake and issue a warning.
+#   If the predicted correction factor is non-finite or was already used (e.g. clamped again to the same bound), skip the run and go straight to the iteration-limit fallback below
 #   Perform a model run at that correction factor value
 #   Append the new row (with individual point biases) to the df_runs_biases data frame
-#   Recompute the loo_set_biases_mat matrix, see if there are any new solved (abs < run_params$optim_bias_threshold) values which weren't previously done; if j is one of them, set its iterations_n to iterations_cur_n and then reset iterations_cur_n to 0
+#   Recompute loo_set_biases_mat and check the new run for any still-unsolved stake with |LOO bias| < run_params$optim_bias_threshold (func_loo_check_solved): opportunistic solves get loo_iterations_n = 0, while the target stake, if solved, gets loo_iterations_n = iter_tgt_n[target] (per-stake counters are never reset)
 #   Check which one is the next unsolved point (either still j or another one) and go towards it at the next iteration (if the next point is still j then we just keep moving towards it, otherwise we just move towards another point)
 #   If there are no more unsolved points, exit (return the updated year_data).
-
 func_loo_validation <- function(run_params, year_cur_params, year_data,
                                 data_dhms, data_dems, data_surftype, data_radiation,
                                 verbose_logi) {

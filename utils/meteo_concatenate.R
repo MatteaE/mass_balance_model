@@ -82,7 +82,7 @@ ui <- fluidPage(useShinyjs(),
                 # . . Help text which can be shown by ticking a checkbox.
                 conditionalPanel(condition = "input.checkbox_show_help_text == 1",
                                  h5(style="text-align: justify; margin-top: 0px; margin-bottom: 5px;",
-                                    em("This program concatenates multiple text files into a single one, discarding the first (title/header) line of each file.")),
+                                    em("This program concatenates multiple text files into a single one, discarding the selected number of title/header lines of each file.")),
                                  p(),
                                  h5(style="text-align: justify; margin-top: 0px; margin-bottom: 5px;",
                                     em("As"), strong(" INPUT "), em("please provide:")),
@@ -135,7 +135,7 @@ server <- function(input, output, session) {
   
   # Disable "RUN!" button if the required input is missing.
   # NOTE: isTruthy(as.integer("a")) is FALSE.
-  # NOTE2: the headerlines_n reactive() also enforces a positive input.
+  # NOTE2: the headerlines_n reactive() also enforces a non-negative input.
   # This does the job of sanitizing the input.
   observe({
     toggleState("startprocessing", isTruthy(input_dir()) && isTruthy(headerlines_n()))

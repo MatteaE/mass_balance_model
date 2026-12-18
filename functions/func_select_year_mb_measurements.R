@@ -5,22 +5,6 @@
 #                 mass balance measurements.                                                      #
 #                 This file contains the selection of the indices of the mass balance points      #
 #                 which will be considered for the given year YYYY.                               #
-#                 A measurement is included in the set of the current year if the end date of     #
-#                 its observation period is between run_params$stake_end_earliest and             #
-#                 run_params$stake_end_latest.                                                    #
-#                 There is one additional condition on winter measurements - no end date after    #
-#                 the end of the hydrological year.                                               #
-################################################################################################### 
-
-
-
-###################################################################################################
-# Author:         Enrico Mattea (@unifr.ch)                                                       #
-# Description:    this program models the distributed mass balance of a glacier at daily          #
-#                 resolution, optimizing model parameters towards the best fit with point         #
-#                 mass balance measurements.                                                      #
-#                 This file contains the selection of the indices of the mass balance points      #
-#                 which will be considered for the given year YYYY.                               #
 #                 The window of accepted end dates is computed by func_compute_mb_end_window().   #
 ###################################################################################################
 

@@ -55,12 +55,6 @@ func_write_daily_grids_worker <- function(year_data,
           date_ref <- date_ref[1]
         }
       }
-      # This case below can only happen with leap years (if the user has
-      # selected 02/29 as reference and the year does not have it).
-      if (is.na(date_ref)) {
-        func_customlog("Year ", year_data$year_cur, ": wrong value for parameter ", paste0("daily_massbal_", period_sel, "_refdate"), " - please check it.", level = 2)
-        func_stop()
-      }
     }
     
     dates_all <- c(weather_series_cur$timestamp,
