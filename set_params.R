@@ -16,14 +16,11 @@ run_params <- list(
   grids_crs                         = 32642,                      # [-]: EPSG code as integer - this is the reference system of the grids, used in slope/aspect computations. Overrides any CRS info reported from the grid files.
   first_year                        = 1974,                       # [-]: the first year to be processed. In the Northern Hemisphere a year usually goes from September of the previous year (YYYY-1) to September of the specified year (YYYY). In the Southern Hemisphere, from March YYYY-1 to March YYYY.
   last_year                         = 1977,                       # [-]: the last year to be processed. If same as first_year, a single year is simulated. Else the model covers multiple years.
-  
 
   # . (1) Input files parameters --------------------------
   filename_massbalance_annual       = "mb_minimal_annual.dat",    # [filename in "quotes"]: file (under massbal/) with the annual mass balance observations
   filename_massbalance_winter       = "mb_minimal_winter.dat",    # [filename in "quotes"]: file (under massbal/) with the winter mass balance observations
   
-  
   # . (6) Avalanche model parameters ----------------------
   model_avalanche_dates             = c("1/31", "3/31", "6/30")   # [month/day in "quotes"]: dates at which an avalanche is simulated
-  
 )
