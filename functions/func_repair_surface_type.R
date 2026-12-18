@@ -69,6 +69,21 @@ func_repair_surface_type <- function(run_params,
       # value != 4) outside the glacier outline.
       grid_cur[data_dems$no_glacier_cell_ids[[dem_id]]] <- 4
       
+      # Validate the surface type codes on the glacier cells.
+      # Allowed here: 0 (ice), 1 (firn), 5 (debris). Rock (4) inside the outline
+      # has just been replaced. Cells with NA or any other code would never melt,
+      # since the melt model only handles 0, 1, 2 (snow, set by the model) and 5.
+      surftype_gl_values <- values(grid_cur, mat = FALSE)[data_dems$glacier_cell_ids[[dem_id]]]
+      ids_gl_bad         <- which(!(surftype_gl_values %in% c(0, 1, 5)))
+      if (length(ids_gl_bad) > 0) {
+        years_affected <- run_params$years[(data_surftype$grid_year_id == surftype_id) & (data_dems$grid_year_id == dem_id)]
+        codes_bad      <- sort(unique(surftype_gl_values[ids_gl_bad]), na.last = TRUE)
+        func_customlog("Surface type grid #", surftype_id, " (with DEM grid #", dem_id, ", year(s) ", paste0(years_affected, collapse = ", "), ") has ",
+                       length(ids_gl_bad), " glacier cell(s) with invalid values: ", paste0(codes_bad, collapse = ", "), ".", level = 2)
+        func_customlog("        Allowed values on the glacier: 0 (ice), 1 (firn), 5 (debris); 4 (rock) is replaced automatically. Please fix the surface type grid.", level = 0)
+        func_stop()
+      }
+      
       grids_repaired[[length(grids_repaired) + 1]] <- grid_cur
       combinations_repaired <- c(combinations_repaired, combination_cur)
       combination_cur_id    <- length(combinations_repaired)

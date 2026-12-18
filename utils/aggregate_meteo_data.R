@@ -340,7 +340,7 @@ fileread_xls <- function(filepath,
         fractional_days <- as.numeric(dat_raw_ts_time_pasted$ts)
       }
       
-      time_hms <- frac2hms(86400*fractional_days)
+      time_hms <- frac2hms(round(86400*fractional_days))
       dat_datetime_out <- data.frame(ts = paste(dat_ts_date$ts, time_hms[,1], time_hms[,2], time_hms[,3], sep = " "))
       ts_datetime <- as.POSIXct(dat_datetime_out$ts, tz = "UTC", format = "%Y-%m-%d %H %M %S")
       cat("** Succesfully repaired time format.\n")

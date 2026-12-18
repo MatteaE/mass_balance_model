@@ -38,6 +38,7 @@ func_load_weather <- function(run_params) {
   names(data_raw) <- weather_cols
   
   
+  # Type check of the meteo values ----------------------------------------------------------------
   t2m_bad_ids <- which(is.na(as.numeric(data_raw$t2m_mean)))
   if (length(t2m_bad_ids) > 0) {
     id_wrong_first <- t2m_bad_ids[1]
@@ -53,11 +54,50 @@ func_load_weather <- function(run_params) {
     func_stop()
   }
   
-  # Sometimes we may have negative precipitation artifacts, remove them.
-  data_raw$precip[which(data_raw$precip < 0.0)] <- 0.0
+
+  # Values are numeric at this point (checked just above).
+  data_raw$t2m_mean <- as.numeric(data_raw$t2m_mean)
+  data_raw$precip   <- as.numeric(data_raw$precip)
+  
+  # Plausibility of the meteo values --------------------------------------------------------------
+  # Missing-value codes (e.g. -999, -9999) are common in raw logger exports:
+  # they are numeric, so they pass the checks above, but they produce nonsense results.
+  t2m_lim    <- c(-70, 50)  # [deg C]: plausible range of daily mean air temperature.
+  precip_max <- 1000        # [mm d-1]: plausible maximum of daily precipitation.
+  precip_min <- -900        # [mm d-1]: values at or below this are taken as missing-value codes.
+  
+  t2m_bad_ids <- which((data_raw$t2m_mean < t2m_lim[1]) | (data_raw$t2m_mean > t2m_lim[2]))
+  if (length(t2m_bad_ids) > 0) {
+    i <- t2m_bad_ids[1]
+    func_customlog("There is a problem with the meteo data: ", length(t2m_bad_ids), " temperature value(s) are outside the plausible range [",
+                   t2m_lim[1], ", ", t2m_lim[2], "] \u00B0C.", level = 2)
+    func_customlog("        The first one is around line ", i + run_params$file_weather_nskip, " (year ", data_raw$year[i], ", doy ", data_raw$doy[i],
+                   ", value ", data_raw$t2m_mean[i], "). Is it a missing-value code? Please fix the file manually.", level = 0)
+    func_stop()
+  }
+  
+  precip_bad_ids <- which((data_raw$precip <= precip_min) | (data_raw$precip > precip_max))
+  if (length(precip_bad_ids) > 0) {
+    i <- precip_bad_ids[1]
+    func_customlog("There is a problem with the meteo data: ", length(precip_bad_ids), " precipitation value(s) are implausible (<= ",
+                   precip_min, " or > ", precip_max, " mm).", level = 2)
+    func_customlog("        The first one is around line ", i + run_params$file_weather_nskip, " (year ", data_raw$year[i], ", doy ", data_raw$doy[i],
+                   ", value ", data_raw$precip[i], "). Is it a missing-value code? Please fix the file manually.", level = 0)
+    func_stop()
+  }
+  
+  # Small negative precipitation values are sensor artifacts: set them to 0, with a warning.
+  precip_neg_ids <- which(data_raw$precip < 0.0)
+  if (length(precip_neg_ids) > 0) {
+    i <- precip_neg_ids[1]
+    func_customlog("The meteo data contain ", length(precip_neg_ids), " negative precipitation value(s), which will be set to 0.", level = 1)
+    func_customlog("          The first one is around line ", i + run_params$file_weather_nskip, " (year ", data_raw$year[i], ", doy ", data_raw$doy[i],
+                   ", value ", data_raw$precip[i], ").", level = 0)
+    data_raw$precip[precip_neg_ids] <- 0.0
+  }
   
   
-  # Check for timestamp problems.
+  # Check for timestamp problems ------------------------------------------------------------------
   data_raw$timestamp <- as.Date(paste(data_raw$year, data_raw$doy), format = "%Y %j", tz = "UTC")
   
   # NA timestamp.

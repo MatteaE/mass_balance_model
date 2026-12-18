@@ -64,7 +64,8 @@ func_load_elevation_grids <- function(run_params) {
       }
     } # End else: the grid already had a CRS.
     
-    
+    # Validate the DHM.
+    func_check_dhm_values(grids_out$elevation[[1]], grid_paths[1])
     
     for (year_cur_id in 1:run_params$n_years) {
       grids_out$grid_year_id[year_cur_id] <- 1
@@ -90,6 +91,9 @@ func_load_elevation_grids <- function(run_params) {
           func_stop()
         }
       } # End else: the grid already had a CRS.
+      
+      # Validate the DHMs.
+      func_check_dhm_values(grids_out$elevation[[grid_id]], grid_paths[grid_id])
       
     } # End loop loading of DHM grids from files.
     

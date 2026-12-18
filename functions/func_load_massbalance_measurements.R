@@ -72,7 +72,7 @@ func_load_massbalance_measurements <- function(run_params,
                                                           "character",    # Dates start out as characters, to check their format
                                                           "character",    # Coordinates start out as characters, to check their format
                                                           "character",    # Coordinates start out as characters, to check their format
-                                                          "numeric",      # Provided z value can be converted to numeric, it is not used anyway
+                                                          "character",    # Provided z value starts out as character, to check its format (it is not used by the model, which takes the DEM elevation)
                                                           "character",    # dh starts out as character, to check its format
                                                           "character"))}, # density starts out as character, to check its format
            error = function(err) {
@@ -121,6 +121,25 @@ func_load_massbalance_measurements <- function(run_params,
     func_stop()
   }
 
+  
+  # . Validate the years of start and end dates -----------------------------------------------------
+  # as.Date() with %Y also accepts 2-digit years (e.g. "01.06.16" becomes year 0016),
+  # which would silently exclude the measurement from all modeled years.
+  years_allowed <- range(run_params$years_input_allowed)
+  years_start   <- as.integer(format(data_massbalance$start_date, "%Y"))
+  years_end     <- as.integer(format(data_massbalance$end_date, "%Y"))
+  ids_year_bad  <- which(((!is.na(years_start)) & ((years_start < years_allowed[1]) | (years_start > years_allowed[2]))) |
+                           (years_end < years_allowed[1]) | (years_end > years_allowed[2]))
+  if (length(ids_year_bad) > 0) {
+    func_customlog("Found ", length(ids_year_bad), " entries with an implausible year in the ", load_what, " mass balance file (allowed: ",
+                   years_allowed[1], " to ", years_allowed[2], ").", level = 2)
+    func_customlog("        Dates must have a 4-digit year (DD.MM.YYYY). Please fix the file manually: ", massbalance_path, level = 0)
+    func_customlog("        The first wrong entry is: ", start_date_orig[ids_year_bad[1]], " to ", end_date_orig[ids_year_bad[1]],
+                   " (point id ", data_massbalance$id[ids_year_bad[1]], " at line ", ids_year_bad[1], ")", level = 0)
+    func_stop()
+  }
+  
+  
   # . Validate stake duration when stake start is not NA ------------------------------------------
   ids_duration_bad <- which((!is.na(data_massbalance$start_date)) &
                               ((data_massbalance$end_date - data_massbalance$start_date) < run_params$stake_duration_min_n))
@@ -177,6 +196,16 @@ func_load_massbalance_measurements <- function(run_params,
   }
   
   
+  # . Convert reported elevation --------------------------------------------------------------------
+  # It is not used by the model (which takes the DEM elevation), so a malformed
+  # value only gives a warning and becomes NA.
+  z_orig             <- data_massbalance$z
+  data_massbalance$z <- suppressWarnings(as.numeric(data_massbalance$z))
+  ids_z_bad          <- which(is.na(data_massbalance$z) & !is.na(z_orig))
+  if (length(ids_z_bad) > 0) {
+    func_customlog("Found ", length(ids_z_bad), " non-numeric elevation value(s) in the ", load_what, " mass balance file. They are not used by the model and will be set to NA.", level = 1)
+    func_customlog("          The first one is: ", z_orig[ids_z_bad[1]], " (point id ", data_massbalance$id[ids_z_bad[1]], " at line ", ids_z_bad[1], ")", level = 0)
+  }
   
   
   # . Compute mass balance ------------------------------------------------------------------------

@@ -202,12 +202,10 @@ func_write_year_output <- function(year_data,
   # Note: we have disabled the fixed annual period,
   # This has changed the indices below from 4:9 to 4:8.
   # Note: df_ele_bands_out already uses the correct unit (mm or m,
-  # as chosen by the user). The convertion is done in func_plot_massbal_vs_elevation().
-  df_ele_bands_out <- data.frame(year_data$ele_bands_plot_df$ele,
-                                 year_data$ele_bands_plot_df$ncells,
-                                 sprintf("%.4f",year_data$ele_bands_plot_df$area_km2),
-                                 apply(year_data$ele_bands_plot_df[,4:8], 2, sprintf, fmt=run_params$output_fmt4))
-  names(df_ele_bands_out) <- names(year_data$ele_bands_plot_df)
+  # as chosen by the user). The conversion is done in func_plot_massbal_vs_elevation().
+  df_ele_bands_out          <- year_data$ele_bands_plot_df
+  df_ele_bands_out$area_km2 <- sprintf("%.4f", df_ele_bands_out$area_km2)
+  df_ele_bands_out[,4:8]    <- lapply(df_ele_bands_out[,4:8], sprintf, fmt = run_params$output_fmt4)
   write.csv(df_ele_bands_out,
             file.path(run_params$output_dirname, "annual_results", paste0("mb_ele_bands_", year_data$year_cur, ".csv")),
             quote = FALSE,
