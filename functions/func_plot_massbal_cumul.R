@@ -47,17 +47,21 @@ func_plot_massbal_cumul <- function(year_data,
   months_labels_df  <- data.frame(day_id = massbal_cumul_df$day_id[months_labels_ids],
                                   label  = months_labels_all[months_labels_ids])
   
-  day_id_hydro1 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y/%m/%d") == paste0(format(massbal_cumul_df$date[1], "%Y"), "/", run_params$hydro_start_mmdd))] # day_id of the hydrological year start.
-  day_id_hydro2 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y/%m/%d") == paste0(as.integer(format(massbal_cumul_df$date[1], "%Y")) + 1, "/", run_params$hydro_end_mmdd))] # day_id of the hydrological year end.
+  # Vertical lines for the hydrological year and the measurement periods.
+  # Row k of massbal_cumul_df is the state at 00:00 of weather_series_annual_cur$timestamp[k]
+  # (i.e. at the end of massbal_cumul_df$date[k]), which is the same indexing as the
+  # precomputed state indices below, so we use them directly.
+  day_id_hydro1 <- massbal_cumul_df$day_id[year_data$id_hydro_start] # Hydrological year start (00:00 of Oct 1 / Apr 1 of YYYY-1).
+  day_id_hydro2 <- massbal_cumul_df$day_id[year_data$id_hydro_end]   # Hydrological year end (00:00 of Oct 1 / Apr 1 of YYYY).
   
   if (year_data$nstakes_annual > 0) {
-    day_id_meas1 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y-%m-%d") == year_data$massbal_annual_meas_period[1])] # day_id of the first annual stake start.
-    day_id_meas2 <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y-%m-%d") == year_data$massbal_annual_meas_period[2])] # day_id of the last annual stake end.
+    day_id_meas1 <- massbal_cumul_df$day_id[year_data$massbal_annual_meas_period_ids[1]] # First annual stake start.
+    day_id_meas2 <- massbal_cumul_df$day_id[year_data$massbal_annual_meas_period_ids[2]] # Last annual stake end.
   }
   
   if (year_data$process_winter) {
-    day_id_meas1_winter <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y-%m-%d") == year_data$massbal_winter_meas_period[1])] # day_id of the first winter stake start.
-    day_id_meas2_winter <- massbal_cumul_df$day_id[which(format(massbal_cumul_df$date, "%Y-%m-%d") == year_data$massbal_winter_meas_period[2])] # day_id of the last winter stake end.
+    day_id_meas1_winter <- massbal_cumul_df$day_id[year_data$massbal_winter_meas_period_ids[1]] # First winter stake start (index w.r.t. the annual simulation).
+    day_id_meas2_winter <- massbal_cumul_df$day_id[year_data$massbal_winter_meas_period_ids[2]] # Last winter stake end (index w.r.t. the annual simulation).
   }
   
   base_size <- 16 # For the plots

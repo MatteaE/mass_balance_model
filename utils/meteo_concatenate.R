@@ -128,12 +128,15 @@ server <- function(input, output, session) {
   shinyDirChoose(input, "choose_input_folder", roots=volumes, session=session)
   
   input_dir       <- reactive(as.character(parseDirPath(volumes, input$choose_input_folder)))
-  headerlines_n   <- reactive(as.integer(input$header_n))
+  headerlines_n   <- reactive({
+    n <- as.integer(input$header_n)
+    if (isTruthy(n) && (n >= 0)) n else NA_integer_   # NA disables RUN and shows "not yet selected".
+  })
   
   # Disable "RUN!" button if the required input is missing.
   # NOTE: isTruthy(as.integer("a")) is FALSE.
-  # This, together with the definition of headerlines_n above,
-  # does the job of sanitizing the input for us.
+  # NOTE2: the headerlines_n reactive() also enforces a positive input.
+  # This does the job of sanitizing the input.
   observe({
     toggleState("startprocessing", isTruthy(input_dir()) && isTruthy(headerlines_n()))
   })

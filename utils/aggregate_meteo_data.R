@@ -988,6 +988,11 @@ server <- function(input, output, session) {
   })
   
 }
-wd <- getwd()
+
+# Try to capture the directory of the current script, to put the output there.
+# If it fails, use the current working directory (which might be different).
+wd <- tryCatch(dirname(rstudioapi::getSourceEditorContext()$path), error = function(e) getwd())
+if (!nzchar(wd) || wd == ".") wd <- getwd()
+
 # Run the app.
 shinyApp(ui, server)

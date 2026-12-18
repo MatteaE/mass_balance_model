@@ -122,8 +122,8 @@ func_loo_validation <- function(run_params, year_cur_params, year_data,
     stake_tgt_id <- stakes_to_solve_ids[which.max(Rfast::colMins(abs(loo_set_biases_mat[,stakes_to_solve_ids,drop = FALSE]), value = TRUE))]
     
     
-    # Update iteration numbers.
-    iter_cur_id <- iter_cur_id + 1
+    # Update iteration count of the target stake (the global run counter iter_cur_id
+    # is updated below, only if a model run actually takes place).
     iter_tgt_n[stake_tgt_id]  <- iter_tgt_n[stake_tgt_id] + 1
     
     
@@ -177,51 +177,65 @@ func_loo_validation <- function(run_params, year_cur_params, year_data,
     b1 <- loo_set_biases_mat[runs_sel_ids[1], stake_tgt_id]
     b2 <- loo_set_biases_mat[runs_sel_ids[2], stake_tgt_id]
     corr_fact_cur <- c1 - b1 * (c2 - c1) / (b2 - b1)
-    if (!is.finite(corr_fact_cur)) { # We could get 0/0 in some extreme pathological cases.
-      corr_fact_cur <- c1 + 0.01
+    # Clamp to sensible values to avoid any divergence issues.
+    # corr_fact_cur could be NaN from a 0/0 division, this is handled by the repetition detector below
+    corr_fact_cur <- min(1000, max(corr_fact_cur, -1))
+    # Repetition detector: the model is deterministic, so a correction factor which was
+    # already used (e.g. the clamp value), or a non-finite one (0/0 from two runs with
+    # the same correction factor), cannot bring new information.
+    # In that case we skip the model run and go directly to the fallback below.
+    run_repeated_logi <- !is.finite(corr_fact_cur) ||
+      any(abs(year_data$df_runs_biases$corr_fact - corr_fact_cur) < 1e-12)
+    if (run_repeated_logi) {
+      iter_tgt_n[stake_tgt_id] <- run_params$loo_stake_iter_max_n
     }
-    corr_fact_cur <- min(1000, max(corr_fact_cur, -1)) # Clamp to sensible values to avoid any divergence issues.
     
     if (verbose_logi) {
       cat("  Targeting stake", stake_tgt_id, "using runs", paste0(runs_sel_ids, collapse = " and "),
           "- LOO biases:", sprintf("%+.2f", b1), "and", sprintf("%+.2f mm w.e.", b2), "\n")
     }
     
-    mod_output_cur <- func_optim_worker("annual", corr_fact_cur, year_data$corr_fact_winter,
-                                        run_params, year_cur_params,
-                                        year_data$dhm_grid_id, year_data$dem_grid_id, year_data$surftype_grid_id,
-                                        data_dhms, data_dems, data_surftype,
-                                        year_data$snowdist_init_annual, data_radiation, year_data$weather_series_annual_cur,
-                                        year_data$dist_topographic_values_red, year_data$dist_probes_norm_values_red,
-                                        year_data$grids_avalanche_cur, year_data$grid_ice_albedo_fact_cur_values,
-                                        year_data$points_dxdy[["annual"]][[1]], year_data$points_dxdy[["annual"]][[2]],
-                                        year_data$points_dxdy[["annual"]][[3]], year_data$points_dxdy[["annual"]][[4]],
-                                        year_data$nstakes_annual, year_data$model_annual_days_n,
-                                        year_data$massbal_annual_meas_cur, year_data$annual_stakes_cells,
-                                        verbose_logi = verbose_logi)
-    
-    
-    year_data$df_runs_smb    <- rbind(year_data$df_runs_smb,
-                                      func_compile_df_runs_smb(year_cur_params, year_data, mod_output_cur, iter_cur_id, corr_fact_cur, "loo"))
-    year_data$df_runs_biases <- rbind(year_data$df_runs_biases,
-                                      func_compile_df_runs_biases(year_data, mod_output_cur, iter_cur_id, corr_fact_cur, "loo"))
-    
-    # Extract stake biases, including the new run.
-    stake_biases_mat  <- as.matrix(year_data$df_runs_biases[,biases_cols_ids])
-    
-    # Recalculate LOO biases including the new run.
-    loo_set_biases_mat <- (stake_biases_mat %*% t(year_data$loo_weights_mat)) / (year_data$nstakes_annual - 1)
     
     stakes_to_solve_prev_n <- length(which(is.na(df_loo_out$stake_loo_bias)))
-    
-    # Check which stakes can be marked as solved.
-    df_loo_out <- func_loo_check_solved(run_params,
-                                        year_data$df_runs_biases, stake_biases_mat,
-                                        loo_set_biases_mat, df_loo_out,
-                                        iter_cur_id,
-                                        target_iterations_n = iter_tgt_n,
-                                        target_stake_id     = stake_tgt_id,
-                                        verbose_logi        = verbose_logi)
+    if (!run_repeated_logi) {
+      
+      iter_cur_id <- iter_cur_id + 1
+      
+      mod_output_cur <- func_optim_worker("annual", corr_fact_cur, year_data$corr_fact_winter,
+                                          run_params, year_cur_params,
+                                          year_data$dhm_grid_id, year_data$dem_grid_id, year_data$surftype_grid_id,
+                                          data_dhms, data_dems, data_surftype,
+                                          year_data$snowdist_init_annual, data_radiation, year_data$weather_series_annual_cur,
+                                          year_data$dist_topographic_values_red, year_data$dist_probes_norm_values_red,
+                                          year_data$grids_avalanche_cur, year_data$grid_ice_albedo_fact_cur_values,
+                                          year_data$points_dxdy[["annual"]][[1]], year_data$points_dxdy[["annual"]][[2]],
+                                          year_data$points_dxdy[["annual"]][[3]], year_data$points_dxdy[["annual"]][[4]],
+                                          year_data$nstakes_annual, year_data$model_annual_days_n,
+                                          year_data$massbal_annual_meas_cur, year_data$annual_stakes_cells,
+                                          verbose_logi = verbose_logi)
+      
+      
+      year_data$df_runs_smb    <- rbind(year_data$df_runs_smb,
+                                        func_compile_df_runs_smb(year_cur_params, year_data, mod_output_cur, iter_cur_id, corr_fact_cur, "loo"))
+      year_data$df_runs_biases <- rbind(year_data$df_runs_biases,
+                                        func_compile_df_runs_biases(year_data, mod_output_cur, iter_cur_id, corr_fact_cur, "loo"))
+      
+      # Extract stake biases, including the new run.
+      stake_biases_mat  <- as.matrix(year_data$df_runs_biases[,biases_cols_ids])
+      
+      # Recalculate LOO biases including the new run.
+      loo_set_biases_mat <- (stake_biases_mat %*% t(year_data$loo_weights_mat)) / (year_data$nstakes_annual - 1)
+      
+      # Check which stakes can be marked as solved.
+      df_loo_out <- func_loo_check_solved(run_params,
+                                          year_data$df_runs_biases, stake_biases_mat,
+                                          loo_set_biases_mat, df_loo_out,
+                                          iter_cur_id,
+                                          target_iterations_n = iter_tgt_n,
+                                          target_stake_id     = stake_tgt_id,
+                                          verbose_logi        = verbose_logi)
+      
+    } # End if the run is not a repetition.
     
     
     # Did we just hit the iteration limit at the current stake and still not converge?

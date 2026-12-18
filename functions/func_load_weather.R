@@ -60,6 +60,7 @@ func_load_weather <- function(run_params) {
   # Check for timestamp problems.
   data_raw$timestamp <- as.Date(paste(data_raw$year, data_raw$doy), format = "%Y %j", tz = "UTC")
   
+  # NA timestamp.
   i <- which(is.na(data_raw$timestamp))[1]
   if (!is.na(i)) {
     func_customlog("There is a problem with the meteo data: invalid date around line ", i + run_params$file_weather_nskip, " (year: ", data_raw$year[i], "; doy: ", data_raw$doy[i], ")", level = 2)
@@ -68,11 +69,18 @@ func_load_weather <- function(run_params) {
   }
   
   
+  # Non-daily increments.
   daydiff <- as.numeric(diff(data_raw$timestamp))
   i       <- which(daydiff != 1)[1]
   if (!is.na(i)) {
-    func_customlog("There is a problem with the meteo data: the series is not daily around line ", i + run_params$file_weather_nskip, " (just after year ", data_raw$year[i], ", doy ", data_raw$doy[i], ")", level = 2)
-    func_customlog("        Please check and fix manually.", level = 0)
+    func_customlog("There is a problem with the meteo data: the series is not daily between line ", i + run_params$file_weather_nskip,
+                   " (year ", data_raw$year[i], ", doy ", data_raw$doy[i], ") and line ", i + 1 + run_params$file_weather_nskip,
+                   " (year ", data_raw$year[i+1], ", doy ", data_raw$doy[i+1], ").", level = 2)
+    if (daydiff[i] > 1) {
+      func_customlog("        There are ", daydiff[i] - 1, " missing day(s). Please check and fix manually.", level = 0)
+    } else {
+      func_customlog("        Dates are duplicated or not in ascending order. Please check and fix manually.", level = 0)
+    }
     func_stop()
   }
   
