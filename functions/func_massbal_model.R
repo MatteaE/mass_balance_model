@@ -336,6 +336,10 @@ func_massbal_model <- function(run_params,
         } # End if there is any cell where firnification removes the entire snow cover (i.e. today is minimum-SWE day)
         snow_swe_cur <- pmax(0, snow_swe_cur - swe_min_vec)
         
+        # Also update swe post previous avalanche, otherwise
+        # the next avalanche would miss part of the movable mass.
+        swe_post_previous_avalanche <- pmax(0, swe_post_previous_avalanche - swe_min_vec)
+        
         # Else: there is no leftover snow which becomes firn
       } else {
         if (verbose_level >= 1) {

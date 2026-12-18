@@ -39,7 +39,15 @@ func_compute_unknown_stakes_start_ids <- function(run_params,
     # The max() ensures that the most recent minimum is selected
     # in case there are multi-annual stakes (so that the measurement
     # period spans two years or more).
-    stakes_start_latest_id <- max(which(format(weather_series_cur$timestamp, "%m/%d") == run_params$stakes_unknown_latest_start))
+    # In the unlikely case that case the winter measurement period ends before run_params$stakes_unknown_latest_start,
+    # the daily series of weather_series_cur$timestamp does not incude the day of stakes_unknown_latest_start.
+    # In that case, stakes_start_latest_id is set to the last element of weather_series_cur instead.
+    ts_mmdd <- format(weather_series_cur$timestamp, "%m/%d")
+    if (run_params$stakes_unknown_latest_start %in% ts_mmdd) {
+      stakes_start_latest_id <- max(which(ts_mmdd == run_params$stakes_unknown_latest_start))
+    } else {
+      stakes_start_latest_id <- nrow(weather_series_cur)
+    }
     
     
     if (!is.finite(stakes_start_earliest_id) || !is.finite(stakes_start_latest_id) || (stakes_start_latest_id < stakes_start_earliest_id)) {

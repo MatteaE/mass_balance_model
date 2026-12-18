@@ -319,7 +319,7 @@ func_plot_overview <- function(overview_annual,
   
   mb_all_lengths <- sapply(mb_series_all, FUN = length) # Length of each annual simulation [days].
   mb_all_df <- data.frame(day     = as.Date(unlist(overview_annual$daily_data_list$mb_series_all_dates), origin = as.Date("1970/1/1")),
-                          mb      = unlist(mb_series_all)/1e3,
+                          mb      = unlist(mb_series_all)*run_params$output_mult/1e3,
                           year_id = as.factor(rep(1:length(mb_series_all), mb_all_lengths)))
   
   date_breaks_cur <- seq.Date(from = as.Date(paste0(run_params$first_year - date_breaks_extend_before, "/01/01")),
