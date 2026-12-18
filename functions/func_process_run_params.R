@@ -21,7 +21,7 @@ func_process_run_params <- function(run_params) {
   cat("\n")
   
   
-  # Check REQUIRED parameters ---------------------------------------------------------------------
+  # REQUIRED parameters ---------------------------------------------------------------------------
   # These must exist from set_params, stop with error if not.
   run_params_required <- c("name_glacier",             # [name in "quotes"]: glacier name, which is used for the input folder, the output folder, and a lot of files
                            "filename_weather",         # [filename in "quotes"]: name of the file (located in folder weather/) with the daily meteorological series
@@ -31,47 +31,8 @@ func_process_run_params <- function(run_params) {
                            "first_year",               # [-]: the first year to be processed. In the Northern Hemisphere a year usually goes from September of the previous year (YYYY-1) to September of the specified year (YYYY). In the Southern Hemisphere, from March YYYY-1 to March YYYY.
                            "last_year")                # [-]: the last year to be processed. If same as first_year, a single year is simulated. Else the model covers multiple years.
   
-  # Check availability.
-  run_params_required_missing <- setdiff(run_params_required, names(run_params))
-  missing_n                   <- length(run_params_required_missing)
-  if (missing_n > 0) {
-    func_customlog("There are ", missing_n, " required parameters which are missing. Please define them in set_params.R. They are: ", paste0(run_params_required_missing, collapse = ", "), level = 2)
-    func_stop()
-  }
   
-  # Check type.
-  run_params_required_classes   <- list("character",
-                                        "character",
-                                        c("numeric", "integer"),
-                                        c("numeric", "integer"),
-                                        c("numeric", "integer"),
-                                        c("numeric", "integer"),
-                                        c("numeric", "integer"))
-  param_wrong_type_logi         <- !mapply(`%in%`, sapply(run_params[run_params_required], class), run_params_required_classes)
-  run_params_required_wrongtype <- run_params_required[param_wrong_type_logi]
-  if (length(run_params_required_wrongtype) > 0) {
-    func_customlog("There are ", length(run_params_required_wrongtype), " required parameters which have wrong type. Please check them in set_params.R. They are: ", paste0(run_params_required_wrongtype, collapse = ", "), level = 2)
-    func_stop()
-  }
-  
-  
-  # Check finite values.
-  params_required_numeric_ids <- 3:length(run_params_required)
-  ids_val_bad <- which(!is.finite(unlist(run_params[run_params_required[params_required_numeric_ids]])))
-  if (length(ids_val_bad) > 0) {
-    func_customlog("There are ", length(ids_val_bad), " required parameters which have a wrong value. Please check them in set_params.R. They are: ", paste0(run_params_required[params_required_numeric_ids][ids_val_bad], collapse = ", "), level = 2)
-    func_stop()
-  }
-  
-  # Check that first year is not greater than last year.
-  if (run_params$first_year > run_params$last_year) {
-    func_customlog("Parameter first_year (value: ", run_params$first_year,
-                   ") must not be greater than parameter last_year (value: ", run_params$last_year, ")", level = 2)
-    func_stop()
-  }
-  
-  
-  # Check and set OPTIONAL parameters -------------------------------------------------------------
+  # OPTIONAL parameters, with default values ------------------------------------------------------
   # These can be specified in set_params.R or not - the ones which are missing
   # are set from the following defaults, the others are left untouched.
   run_params_optional_defaults <- list(
@@ -213,14 +174,93 @@ func_process_run_params <- function(run_params) {
     
   )
   
-  run_params_unexpected <- setdiff(names(run_params), c(run_params_required,
-                                                        names(run_params_optional_defaults),
-                                                        "output_dirname",
-                                                        "dir_output_logs"))
-  if (length(run_params_unexpected) > 0) {
-    func_customlog("Received ", length(run_params_unexpected), " unexpected parameter(s). Please check the spelling in set_params. They are: ", paste0(run_params_unexpected, collapse = ", "), level = 2)
+  
+  # Check the parameter names for typos or other errors -------------------------------------------
+  # A typo in set_params.R would otherwise silently leave
+  # the intended parameter at its default value.
+  # output_dirname and dir_output_logs are set by func_run_model() before this function is called.
+  params_known    <- c(run_params_required, names(run_params_optional_defaults), "output_dirname", "dir_output_logs")
+  params_names_in <- names(run_params)
+  if (is.null(params_names_in)) params_names_in <- rep("", length(run_params))
+  
+  # Entries without a name (e.g. a stray value in the list).
+  ids_unnamed <- which(is.na(params_names_in) | (params_names_in == ""))
+  if (length(ids_unnamed) > 0) {
+    func_customlog("Found ", length(ids_unnamed), " entry(ies) without a name in set_params.R (position(s) in the list: ",
+                   paste0(ids_unnamed, collapse = ", "), "). Every entry must have the form name = value.", level = 2)
     func_stop()
   }
+  
+  # Duplicated names: only the first value would be used.
+  names_dup <- unique(params_names_in[duplicated(params_names_in)])
+  if (length(names_dup) > 0) {
+    func_customlog("Found duplicated parameter(s) in set_params.R: ", paste0(names_dup, collapse = ", "),
+                   ". Only the first value would be used. Please keep only one of each.", level = 2)
+    func_stop()
+  }
+  
+  # Unknown names, with a suggestion of the closest known name.
+  run_params_unexpected <- setdiff(params_names_in, params_known)
+  if (length(run_params_unexpected) > 0) {
+    suggestions <- sapply(run_params_unexpected, function(p) {
+      d <- adist(p, params_known, ignore.case = TRUE)[1,]
+      if (min(d) <= max(2, nchar(p) %/% 4)) paste0("   (did you mean ", params_known[which.min(d)], "?)") else ""
+    })
+    func_customlog("There are ", length(run_params_unexpected), " unrecognized parameter(s). Please check the spelling in set_params.R.", level = 2)
+    func_customlog("        Unrecognized parameters:", level = 0)
+    func_customlog(paste0("        ", run_params_unexpected, suggestions, collapse = "\n"), level = 0)
+    func_stop()
+  }
+  
+  # Parameters set to NULL: list(x = NULL) keeps the name, so the default would not be applied.
+  names_null <- params_names_in[sapply(run_params, is.null)]
+  if (length(names_null) > 0) {
+    func_customlog("Parameter(s) set to NULL in set_params.R: ", paste0(names_null, collapse = ", "),
+                   ". Please give a value, or remove the line to use the default.", level = 2)
+    func_stop()
+  }
+  
+  
+  
+  # Check required parameters ---------------------------------------------------------------------
+  run_params_required_missing <- setdiff(run_params_required, names(run_params))
+  missing_n                   <- length(run_params_required_missing)
+  if (missing_n > 0) {
+    func_customlog("There are ", missing_n, " required parameter(s) which are missing. Please define them in set_params.R. They are: ", paste0(run_params_required_missing, collapse = ", "), level = 2)
+    func_stop()
+  }
+  
+  # Check type.
+  run_params_required_classes   <- list("character",
+                                        "character",
+                                        c("numeric", "integer"),
+                                        c("numeric", "integer"),
+                                        c("numeric", "integer"),
+                                        c("numeric", "integer"),
+                                        c("numeric", "integer"))
+  param_wrong_type_logi         <- !mapply(`%in%`, sapply(run_params[run_params_required], class), run_params_required_classes)
+  run_params_required_wrongtype <- run_params_required[param_wrong_type_logi]
+  if (length(run_params_required_wrongtype) > 0) {
+    func_customlog("There are ", length(run_params_required_wrongtype), " required parameters which have wrong type. Please check them in set_params.R. They are: ", paste0(run_params_required_wrongtype, collapse = ", "), level = 2)
+    func_stop()
+  }
+  
+  
+  # Check finite values.
+  params_required_numeric_ids <- 3:length(run_params_required)
+  ids_val_bad <- which(!is.finite(unlist(run_params[run_params_required[params_required_numeric_ids]])))
+  if (length(ids_val_bad) > 0) {
+    func_customlog("There are ", length(ids_val_bad), " required parameters which have a wrong value. Please check them in set_params.R. They are: ", paste0(run_params_required[params_required_numeric_ids][ids_val_bad], collapse = ", "), level = 2)
+    func_stop()
+  }
+  
+  # Check that first year is not greater than last year.
+  if (run_params$first_year > run_params$last_year) {
+    func_customlog("Parameter first_year (value: ", run_params$first_year,
+                   ") must not be greater than parameter last_year (value: ", run_params$last_year, ")", level = 2)
+    func_stop()
+  }
+  
   
   # Set default values for missing parameters.
   run_params_missing             <- setdiff(names(run_params_optional_defaults), names(run_params))
