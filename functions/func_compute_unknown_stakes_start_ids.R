@@ -11,6 +11,7 @@
 
 func_compute_unknown_stakes_start_ids <- function(run_params,
                                                   annual_stakes_start_ids,
+                                                  annual_stakes_end_ids,
                                                   weather_series_cur,
                                                   stakes_series_mod_all) {
   
@@ -57,9 +58,15 @@ func_compute_unknown_stakes_start_ids <- function(run_params,
     }
     
     for (stake_cur_id in stakes_start_unknown_ids) {
-      # cat("Finding start date for stake", stake_cur_id, "...\n")
+      # Per-stake upper bound of the search: the start must be at least
+      # stake_duration_min_n days before the stake's own end date.
+      # The outer max() keeps the search window non-empty: if the end date is too early,
+      # the start falls on stakes_start_earliest_id and the duration check in
+      # func_run_simulation_single() then stops with an informative message.
+      stake_start_latest_id_cur <- max(stakes_start_earliest_id,
+                                       min(stakes_start_latest_id, annual_stakes_end_ids[stake_cur_id] - run_params$stake_duration_min_n))
       # stakes_start_earliest_id - 1 because we do which.min() on a subset starting on stakes_start_earliest_id
-      annual_stakes_start_ids_corr[stake_cur_id] <- stakes_start_earliest_id - 1 + which.min(stakes_series_mod_all[stakes_start_earliest_id:stakes_start_latest_id, stake_cur_id])
+      annual_stakes_start_ids_corr[stake_cur_id] <- stakes_start_earliest_id - 1 + which.min(stakes_series_mod_all[stakes_start_earliest_id:stake_start_latest_id_cur, stake_cur_id])
     }
     
   }

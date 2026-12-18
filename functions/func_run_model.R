@@ -113,6 +113,9 @@ func_run_model <- function(run_params) {
   func_customlog("Finished loading all input data.", level = 4)
   cat("\n")
   
+  # Check (once, before the main loop) how mass balance measurements are assigned to the modeled years.
+  func_check_mb_measurements_assignment(data_all, run_params)
+  
   
   func_customlog("Setting up the model.", level = 4)
   

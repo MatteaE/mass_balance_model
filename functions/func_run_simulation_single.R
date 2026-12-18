@@ -89,6 +89,7 @@ func_run_simulation_single <- function(year_param_corrections,
   # We also find the start date for stakes set to NA (i.e. start date = date of mass balance minimum).
   stakes_start_ids_corr <- func_compute_unknown_stakes_start_ids(run_params,
                                                                  stakes_start_ids,
+                                                                 stakes_end_ids,
                                                                  weather_series_cur,
                                                                  stakes_series_mod_all)
   

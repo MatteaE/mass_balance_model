@@ -177,6 +177,9 @@ func_loo_validation <- function(run_params, year_cur_params, year_data,
     b1 <- loo_set_biases_mat[runs_sel_ids[1], stake_tgt_id]
     b2 <- loo_set_biases_mat[runs_sel_ids[2], stake_tgt_id]
     corr_fact_cur <- c1 - b1 * (c2 - c1) / (b2 - b1)
+    if (!is.finite(corr_fact_cur)) { # We could get 0/0 in some extreme pathological cases.
+      corr_fact_cur <- c1 + 0.01
+    }
     corr_fact_cur <- min(1000, max(corr_fact_cur, -1)) # Clamp to sensible values to avoid any divergence issues.
     
     if (verbose_logi) {

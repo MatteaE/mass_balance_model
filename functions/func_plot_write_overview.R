@@ -61,9 +61,8 @@ func_plot_write_overview <- function(overview_annual,
   if (run_params$plots_annual_skip_logi == FALSE) {
     # Save to a separate file the annual maps of hydrological mass balance.
     # We extract them from the annual PDFs and merge them.
-    # The extraction creates a temporary PDF file.
-    # We make sure that it does not overwrite anything
-    # (we check for file name and append the microseconds since epoch to the name).
+    # The extraction creates temporary PDF files (unique
+    # names via tempfile(), in the session temp folder)
     overview_areaplot_pdf_path <- file.path(run_params$output_dirname, "overview_areaplot.pdf")
     tmp_paths                  <- character(run_params$n_years)
     for (year_id in 1:run_params$n_years) {

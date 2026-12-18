@@ -29,21 +29,44 @@ func_setup_initial_snow_cover <- function(year_data,
   # If told to do so, use the previous year's result as starting SWE map.
   # We can do that only if the previous modeled year is also the previous
   # year (we have to save memory by keeping only the last model output!).
-  if ((run_params$initial_snow_dist_from_model) &&
-      (swe_prev_available[year_data$year_id])  &&
-      (year_data_prev$year_cur == year_data$year_cur - 1)) {
-    
-    cat("Initial SWE set from model result of the previous year.\n")
+  use_prev_logi <- (run_params$initial_snow_dist_from_model) &&
+    (swe_prev_available[year_data$year_id])  &&
+    (year_data_prev$year_cur == year_data$year_cur - 1)
+  
+  if (use_prev_logi) {
     
     # NOTE: we retrieve the weather_series_annual_cur
     # and mod_output_annual_cur of the PREVIOUS year!
-    swe_prev_annual_day_id         <- which.min(abs(year_data_prev$weather_series_annual_cur$timestamp - year_data$model_time_bounds[1]))
-    year_data$snowdist_init_annual <- setValues(data_dhms$elevation[[year_data$dhm_grid_id]], year_data_prev$mod_output_annual_cur$vec_swe_all[(swe_prev_annual_day_id - 1) * run_params$grid_ncells + 1:run_params$grid_ncells])
-    
-    
+    # The previous year's vec_swe_all holds n+1 SWE maps (n = number of simulated days):
+    # map k (k = 1..n) is the SWE at 00:00 of timestamp[k], and map n+1 is the SWE
+    # at the end of the last simulated day (00:00 of timestamp[n] + 1).
+    # dates_prev holds the date (at 00:00) of each of the n+1 maps.
+    ts_prev                <- year_data_prev$weather_series_annual_cur$timestamp
+    dates_prev             <- c(ts_prev, ts_prev[length(ts_prev)] + 1)
+    swe_prev_annual_map_id <- match(year_data$model_time_bounds[1], dates_prev)
+    swe_prev_winter_map_id <- NA_integer_
     if (year_data$process_winter) {
-      swe_prev_winter_day_id         <- which.min(abs(year_data_prev$weather_series_annual_cur$timestamp - year_data$model_time_bounds[3]))
-      year_data$snowdist_init_winter <- setValues(data_dhms$elevation[[year_data$dhm_grid_id]], year_data_prev$mod_output_annual_cur$vec_swe_all[(swe_prev_winter_day_id - 1) * run_params$grid_ncells + 1:run_params$grid_ncells])
+      swe_prev_winter_map_id <- match(year_data$model_time_bounds[3], dates_prev)
+    }
+    
+    # Should never happen (the current simulation always starts within or
+    # right after the previous one), but fall back safely if it does.
+    if (is.na(swe_prev_annual_map_id) || (year_data$process_winter && is.na(swe_prev_winter_map_id))) {
+      func_customlog("Year ", year_data$year_cur, ": the start of the current simulation is not covered by the simulation of the previous year.", level = 1)
+      func_customlog("          Initial SWE will be estimated from the given parameters instead.", level = 0)
+      use_prev_logi <- FALSE
+    }
+  }
+  
+  if (use_prev_logi) {
+    
+    cat("Initial SWE set from model result of the previous year.\n")
+    
+    year_data$snowdist_init_annual <- setValues(data_dhms$elevation[[year_data$dhm_grid_id]],
+                                                year_data_prev$mod_output_annual_cur$vec_swe_all[(swe_prev_annual_map_id - 1) * run_params$grid_ncells + 1:run_params$grid_ncells])
+    if (year_data$process_winter) {
+      year_data$snowdist_init_winter <- setValues(data_dhms$elevation[[year_data$dhm_grid_id]],
+                                                  year_data_prev$mod_output_annual_cur$vec_swe_all[(swe_prev_winter_map_id - 1) * run_params$grid_ncells + 1:run_params$grid_ncells])
     }
     
     # Here instead estimate the initial snow cover from snow line elevation,
