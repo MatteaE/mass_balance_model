@@ -54,7 +54,7 @@ func_extract_model_maps_winter <- function(year_data,
   # winter mass balance measurements
   # (and so year_data$process_winter is FALSE).
   id_fixed_start             <- which(year_data$weather_series_annual_cur$timestamp == year_cur_params$fixed_winter_start)
-  id_fixed_end               <- which(year_data$weather_series_annual_cur$timestamp == year_cur_params$fixed_winter_end)
+  id_fixed_end               <- which(year_data$weather_series_annual_cur$timestamp == year_cur_params$fixed_winter_end) + 1 # + 1 because we want mass balance till the end (23:59) of the specific day.
   massbal_fixed_start_values <- year_data$mod_output_annual_cur$vec_massbal_cumul[(id_fixed_start - 1) * run_params$grid_ncells + 1:run_params$grid_ncells]
   massbal_fixed_end_values   <- year_data$mod_output_annual_cur$vec_massbal_cumul[(id_fixed_end - 1) * run_params$grid_ncells + 1:run_params$grid_ncells]
   massbal_fixed_map          <- setValues(data_dhms$elevation[[year_data$dhm_grid_id]], massbal_fixed_end_values - massbal_fixed_start_values)

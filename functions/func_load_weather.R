@@ -41,28 +41,41 @@ func_load_weather <- function(run_params) {
   t2m_bad_ids <- which(is.na(as.numeric(data_raw$t2m_mean)))
   if (length(t2m_bad_ids) > 0) {
     id_wrong_first <- t2m_bad_ids[1]
-    func_customlog("there is a problem with the meteo data. ", length(t2m_bad_ids), " temperature value(s) are wrong. Please fix them and run the model again.\n The first bad value is:", level = 2)
+    func_customlog("There is a problem with the meteo data. ", length(t2m_bad_ids), " temperature value(s) are wrong. Please fix them and run the model again.\n The first bad value is:", level = 2)
     func_customlog(paste(data_raw[id_wrong_first,], collapse = " "))
     func_stop()
   }
   precip_bad_ids <- which(is.na(as.numeric(data_raw$precip)))
   if (length(precip_bad_ids) > 0) {
     id_wrong_first <- precip_bad_ids[1]
-    func_customlog("there is a problem with the meteo data. ", length(precip_bad_ids), " precipitation values are wrong. Please fix them and run the model again.\n The first bad value is:", level = 2)
+    func_customlog("There is a problem with the meteo data. ", length(precip_bad_ids), " precipitation values are wrong. Please fix them and run the model again.\n The first bad value is:", level = 2)
     func_customlog(paste(data_raw[id_wrong_first,], collapse = " "))
     func_stop()
   }
   
   # Sometimes we may have negative precipitation artifacts, remove them.
   data_raw$precip[which(data_raw$precip < 0.0)] <- 0.0
+  
+  
+  # Check for timestamp problems.
   data_raw$timestamp <- as.Date(paste(data_raw$year, data_raw$doy), format = "%Y %j", tz = "UTC")
-  daydiff            <- as.numeric(diff(data_raw$timestamp))
-  daydiff_unique     <- unique(daydiff)
-  if ((length(daydiff_unique) != 1) || (daydiff_unique[1] != 1)) {
-    offending_id1 <- which((is.na(daydiff)) | (daydiff != 1))[1]
-    func_customlog("the meteo data do not follow a daily sequence. Please correct the meteo file! The first offending date is:\n", format(data_raw$timestamp[offending_id1], "year = %Y, day of year = %j"), level = 2)
+  
+  i <- which(is.na(data_raw$timestamp))[1]
+  if (!is.na(i)) {
+    func_customlog("There is a problem with the meteo data: invalid date around line ", i + run_params$file_weather_nskip, " (year: ", data_raw$year[i], "; doy: ", data_raw$doy[i], ")", level = 2)
+    func_customlog("        Please check and fix manually.", level = 0)
     func_stop()
   }
+  
+  
+  daydiff <- as.numeric(diff(data_raw$timestamp))
+  i       <- which(daydiff != 1)[1]
+  if (!is.na(i)) {
+    func_customlog("There is a problem with the meteo data: the series is not daily around line ", i + run_params$file_weather_nskip, " (just after year ", data_raw$year[i], ", doy ", data_raw$doy[i], ")", level = 2)
+    func_customlog("        Please check and fix manually.", level = 0)
+    func_stop()
+  }
+  
   
   data_raw$month <- as.integer(format(data_raw$timestamp, "%m"))
   

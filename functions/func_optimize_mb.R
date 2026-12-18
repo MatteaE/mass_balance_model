@@ -139,6 +139,9 @@ func_optimize_mb <- function(optimization_period, corr_fact_winter,
     bias_prev <- bias_cur
     corr_fact_prev <- corr_fact_cur
     corr_fact_cur <- corr_fact_cur - (bias_cur / bias_slope) # Apply linear correction with the computed derivative.
+    if (corr_fact_cur <= -1) { # Pathological case guard: if the computed corr fact is <= -1, i.e. targeting sub-zero melt, go just half-way towards -1 instead.
+      corr_fact_cur <- (corr_fact_prev - 1) / 2
+    }
     niter <- niter + 1
     cat("\n* Optimization run #", niter, "\n")
     mod_output_cur <- func_optim_worker(optimization_period, corr_fact_cur, corr_fact_winter,

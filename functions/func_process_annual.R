@@ -111,7 +111,7 @@ func_process_annual <- function(year_data,
       
       year_data$mod_output_annual_cur$avalanche_stakes_net <- avalanche_stakes_net
       
-      ids_aval <- which(abs(avalanche_stakes_net) > run_params$avalanche_effect_threshold)
+      ids_aval <- which(abs(avalanche_stakes_net) >= run_params$avalanche_effect_threshold)
       if (length(ids_aval) > 0) {
         
         annual_stakes_avalanche_df <- year_data$massbal_annual_meas_cur[,c("id", "start_date", "end_date", "x", "y", "z_dem", "massbal")]

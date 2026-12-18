@@ -413,9 +413,15 @@ fileread_csv <- function(filepath,
   
   # endrow = 0 means take everything.
   if (endrow == 0) {
-    endrow <- nrow(dat_raw)
+    nrows_sel <- nrow(dat_raw)                    # everything from startrow
+  } else {
+    nrows_sel <- endrow - startrow + 1            # fileread() already enforces startrow <= endrow
+    if (nrows_sel > nrow(dat_raw)) {
+      cat("** ERROR: last data row is beyond the end of the file.\n")
+      return(NULL)
+    }
   }
-  dat_out <- dat_raw[1:endrow, c(column_ts, column_data)]
+  dat_out <- dat_raw[1:nrows_sel, c(column_ts, column_data)]
   names(dat_out) <- c("ts", "value")
   
   # Convert to POSIXct already here, since we also have to do
@@ -956,7 +962,7 @@ server <- function(input, output, session) {
     stop_flags_logi <- c(input$checkbox_ts_duplicate, input$checkbox_ts_irregular, input$checkbox_ts_invalid, input$checkbox_value_na, input$checkbox_daily_missing)
     process_params_T <- list(filepath_T(), firstrow_T(), lastrow_T(), column_ts_T(), column_data_T(), ts_format_T())
     process_params_P <- list(filepath_P(), firstrow_P(), lastrow_P(), column_ts_P(), column_data_P(), ts_format_P())
-    outdir <- dirname(rstudioapi::getSourceEditorContext()$path) # Write output file to same directory as the script.
+    outdir <- wd # Write output file to same directory as the script.
     processing_output <- func_do_processing(process_params_T,
                                             process_params_P,
                                             stop_flags_logi,
@@ -982,5 +988,6 @@ server <- function(input, output, session) {
   })
   
 }
+wd <- getwd()
 # Run the app.
 shinyApp(ui, server)

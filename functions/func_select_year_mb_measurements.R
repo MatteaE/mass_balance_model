@@ -74,11 +74,10 @@ func_select_year_mb_measurements <- function(data_massbal,
   }
   
   
-  # Enforce tighter limit on winter measurements: max end date
-  # must be earlier than hydro year end (otherwise, e.g. 29 Nov YYYY
-  # would be acceptable, which might include some short-term
-  # early winter observations from the following year - those would then
-  # be included twice!).
+  # For winter measurements, cap the end date at the end of the hydrological
+  # year (stake_end_latest may be later, to allow late annual surveys).
+  # Strange "winter" measurements ending after the hydrological year are therefore not
+  # assigned to year YYYY (and, with the default stake_end_earliest, not to YYYY+1 either).
   end_date_max <- as.Date(paste0(end_latest_year, "/", run_params$stake_end_latest), format = "%Y/%m/%d")
   if (period_sel == "winter") {
     end_date_max <- min(end_date_max, as.Date(paste0(year, "/", run_params$hydro_end_mmdd), format = "%Y/%m/%d"))
@@ -86,7 +85,7 @@ func_select_year_mb_measurements <- function(data_massbal,
   end_date_min <- as.Date(paste0(end_earliest_year, "/", run_params$stake_end_earliest), format = "%Y/%m/%d")
   
   func_assert_na_param("end_date_max",
-                       params_to_check = c("stake_end_latest", "hydro_end_mmdd"),
+                       params_to_check = c("stake_end_latest"),
                        year = year)
   func_assert_na_param("end_date_min",
                        params_to_check = c("stake_end_earliest"),

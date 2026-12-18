@@ -91,7 +91,7 @@ func_elevation_preprocess <- function(run_params,
     
   } # End iteration to fill sinks.
   
-  if (n_sinkfill_iter > n_sinkfill_max) {
+  if (length(ids_sink_4neighbors) > 0) {
     func_customlog("DEM processing failed: sinks still present after hitting the iteration cap (n = ", n_sinkfill_iter-1, ").", level = 2)
     func_customlog("        Please manually fix sinks in the DEM, or provide a DEM with correct hydrological (avalanche) routing.", level = 0)
     func_stop()

@@ -347,14 +347,22 @@ func_process_run_params <- function(run_params) {
   }
   
   
+  # Validate and convert the stakes_unknown_latest_start, massbal_fixed_winter_start, and massbal_fixed_winter_end.
   if (any(c(run_params$stakes_unknown_latest_start, run_params$massbal_fixed_winter_start, run_params$massbal_fixed_winter_end) %in% c("2/29", "02/29"))) {
     func_customlog("Some date parameters are set to 29 February. This is very dangerous if the simulation period includes non-leap years. Please make sure this is intended.", level = 1)
   }
   
-  run_params$stakes_unknown_latest_start <- format(as.Date(run_params$stakes_unknown_latest_start, format = "%m/%d"), format = "%m/%d")
   
-  run_params$massbal_fixed_winter_start  <- format(as.Date(run_params$massbal_fixed_winter_start, format = "%m/%d"), format = "%m/%d")
-  run_params$massbal_fixed_winter_end    <- format(as.Date(run_params$massbal_fixed_winter_end, format = "%m/%d"), format = "%m/%d")
+  # TODO: apply func_assert_na_param here for the three values below.
+  d_prev <- run_params$stakes_unknown_latest_start
+  run_params$stakes_unknown_latest_start <- format(as.Date(paste0("2000/", run_params$stakes_unknown_latest_start), format = "%Y/%m/%d"), format = "%m/%d")
+  if (!is.na(d_prev) && is.na(run_params$stakes_unknown_latest_start)) {
+    func_customlog("Malformed value for parameter stakes_unknown_latest_start.", level = 2)
+    func_customlog("        Please fix it.", level = 0)
+  }
+  
+  run_params$massbal_fixed_winter_start  <- format(as.Date(paste0("2000/", run_params$massbal_fixed_winter_start), format = "%Y/%m/%d"), format = "%m/%d")
+  run_params$massbal_fixed_winter_end    <- format(as.Date(paste0("2000/", run_params$massbal_fixed_winter_end), format = "%Y/%m/%d"), format = "%m/%d")
   
   
   # Directory with daily outputs

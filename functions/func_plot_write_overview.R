@@ -65,23 +65,16 @@ func_plot_write_overview <- function(overview_annual,
     # We make sure that it does not overwrite anything
     # (we check for file name and append the microseconds since epoch to the name).
     overview_areaplot_pdf_path <- file.path(run_params$output_dirname, "overview_areaplot.pdf")
+    tmp_paths                  <- character(run_params$n_years)
     for (year_id in 1:run_params$n_years) {
-      annual_pdf_path <- file.path(run_params$output_dirname, "annual_results", paste0("massbalance_", run_params$years[year_id], ".pdf"))
+      annual_pdf_path    <- file.path(run_params$output_dirname, "annual_results", paste0("massbalance_", run_params$years[year_id], ".pdf"))
       
       # Extract first page of the annual PDF (i.e. hydro mass balance map).
-      op <- options("digits.secs")
-      options("digits.secs" = 6)
-      name_suf <- as.character(1e6*as.numeric(Sys.time()))
-      tmp_p <- paste0("hydro_mb_", year_id, "_", name_suf, ".pdf")
-      while (file.exists(tmp_p)) {
-        name_suf <- as.character(1e6*as.numeric(Sys.time()))
-        tmp_p <- paste0("hydro_mb_", year_id, "_", name_suf, ".pdf")
-      }
-      invisible(pdf_subset(annual_pdf_path, pages = 1, output = tmp_p))
-      options("digits.secs" = op$digits.secs)
+      tmp_paths[year_id] <- tempfile(pattern = paste0("hydro_mb_", year_id, "_"), fileext = ".pdf")  # unique, outside the working dir
+      pdf_subset(annual_pdf_path, pages = 1, output = tmp_paths[year_id])
     }
-    invisible(pdf_combine(tmp_p, output = overview_areaplot_pdf_path))
-    invisible(file.remove(tmp_p))
+    invisible(pdf_combine(tmp_paths, output = overview_areaplot_pdf_path))
+    invisible(file.remove(tmp_paths))
   }
   
 }

@@ -36,15 +36,15 @@ func_compute_massbal_colorscale_multiplier <- function(data_massbalance_annual,
     
     data_weather_sim <- data_weather[data_weather$year_hydro %in% run_params$years,]
     ele_max <- global(data_dems$elevation[[1]], fun = "max", na.rm = TRUE)
-    prec_solid_annual_max <- rep(NA_real_, run_params$n_years)
+    prec_annual_max <- rep(NA_real_, run_params$n_years)
     for (year_id in 1:run_params$n_years) {
       year_cur <- run_params$years[year_id]
       ids_year <- which(data_weather_sim$year_hydro == year_cur)
-      prec_solid_annual_max[year_id] <- run_params$default_prec_corr/100 * mean(run_params$default_prec_summer_fact) * sum(data_weather_sim$precip[ids_year] * pmax(1, (1 + (ele_max[1,1] - run_params$weather_aws_elevation) * (run_params$default_prec_elegrad[data_weather_sim$month[ids_year]]) / 1e4)))
+      prec_annual_max[year_id] <- run_params$default_prec_corr/100 * mean(run_params$default_prec_summer_fact) * sum(data_weather_sim$precip[ids_year] * pmax(1, (1 + (ele_max[1,1] - run_params$weather_aws_elevation) * (run_params$default_prec_elegrad[data_weather_sim$month[ids_year]]) / 1e4)))
     }
     # Empirical: with avalanches, we assume that maximum mass balance
     # to plot is 2 times the estimated 90th percentile of total precipitation.
-    mb_val <- 2 * as.numeric(quantile(prec_solid_annual_max, 0.9)) / 1e3
+    mb_val <- 2 * as.numeric(quantile(prec_annual_max, 0.9)) / 1e3
     
     # Fallback for pathological NA cases (there shouldn't be any).
     if (is.na(mb_val)) {

@@ -310,7 +310,7 @@ func_plot_year_mb_maps <- function(year_data,
       {if (run_params$show_stake_labels) geom_shadowtext(data = year_data$massbal_winter_meas_cur,
                                                          aes(x = x, y = y,
                                                              label = sprintf(run_params$output_fmt2,
-                                                                             massbal*run_params$output_mult/1e3)),
+                                                                             massbal_meas_standardized*run_params$output_mult/1e3)),
                                                          size = 3*plots_map_common_elements$dem_extent_size_multiplier,
                                                          fontface = "bold", color = "#000000", hjust = -0.12, vjust = -0.12, bg.color = "#FFFFFF")} +
       scale_fill_stepsn(name = paste0("SMB [", run_params$output_unit, " w.e.]"), colors = palette_RdBu_ext,
