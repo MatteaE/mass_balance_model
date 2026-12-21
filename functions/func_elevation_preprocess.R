@@ -60,14 +60,19 @@ func_elevation_preprocess <- function(run_params,
                                                      res = xres(elevation_unpatched),
                                                      degree = 0.5))
   ))
+  
+  # Border cells are the outlets of the routing: topmodel::sinkfill() never modifies
+  # rows/columns 1 and n, and the avalanche loop skips them too.
+  # So they are never tested as 4-connectivity sinks.
+  ids_border <- unique(c(cellFromRowColCombine(elevation_filled, c(1, nrow(elevation_filled)), 1:ncol(elevation_filled)),
+                         cellFromRowColCombine(elevation_filled, 1:nrow(elevation_filled), c(1, ncol(elevation_filled)))))
+  
   elevation_filled_focal_min <- focal(elevation_filled, w = rbind(c(NA,1,NA),c(1,1,1),c(NA,1,NA)),
                                       fun = min,
                                       expand = FALSE,
                                       fillvalue = NA,
                                       na.rm=T)
-  # Remove any NAs at the border of elevation_filled_focal_min (there shouldn't be any).
-  elevation_filled_focal_min <- subst(elevation_filled_focal_min, NA, 0.0)
-  ids_sink_4neighbors <- which(values(elevation_filled - (elevation_filled_focal_min + 0.01)) < 0)
+  ids_sink_4neighbors <- setdiff(which(values(elevation_filled - (elevation_filled_focal_min + 0.01)) < 0), ids_border)
   
   n_sinkfill_iter <- 1
   cat("    Filling all sinks...\n")
@@ -90,9 +95,7 @@ func_elevation_preprocess <- function(run_params,
                                         expand = FALSE,
                                         fillvalue = NA,
                                         na.rm=T)
-    # Remove any NAs at the border of elevation_filled_focal_min (there shouldn't be any).
-    elevation_filled_focal_min <- subst(elevation_filled_focal_min, NA, 0.0)
-    ids_sink_4neighbors <- which(values(elevation_filled - (elevation_filled_focal_min + 0.01)) < 0)
+    ids_sink_4neighbors <- setdiff(which(values(elevation_filled - (elevation_filled_focal_min + 0.01)) < 0), ids_border)
     
     n_sinkfill_iter <- n_sinkfill_iter + 1
     

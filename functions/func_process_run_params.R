@@ -106,7 +106,7 @@ func_process_run_params <- function(run_params) {
     
     # . (8) Mass balance model main parameters ----------------
     default_prec_corr                  = 100,         # [%]: default precipitation correction in case no winter data or annual parameters are available.
-    default_prec_summer_fact           = 1,           # [-]: default multiplicative reduction of precipitation correction in summer. It can be either 1 number (applied from 1 May to 30 September in the North, from 1 November to 31 March in the South, optionally with month-midpoint linear interpolation), or 12 numbers (applied month_wise).
+    default_prec_summer_fact           = 1,           # [-]: default multiplicative reduction of precipitation correction in summer. It can be either 1 number (applied from 1 May to 30 September in the North, from 1 November to 31 March in the South), or 12 numbers (applied month-wise). For both, there is an optional month-midpoint linear interpolation.
     default_prec_elegrad               = 0,           # [% (100 m)-1]: default altitudinal gradient of precipitation. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise, optionally with month-midpoint linear interpolation). 
     default_temp_elegrad               = -0.65,       # [°C (100 m)-1]: default altitudinal gradient of air temperature. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise, optionally with month-midpoint linear interpolation).
     default_melt_factor                = 2.0,         # [mm w.e. C-1 d-1]: default melt factor for DDF model.

@@ -15,8 +15,8 @@
 # Algorithm:
 # look for available radiation boot file,
 # if it's there then load it,
-# then load the first radiation grid anyway
-# and compare it to the corresponding grid
+# then load the a few sample radiation grids anyway
+# and compare them to the corresponding grids
 # in the boot file; if they match then keep
 # the grids loaded from the boot file and
 # skip loading all others, if they don't match

@@ -146,8 +146,8 @@ func_load_elevation_grids <- function(run_params) {
       
       crs_all    <- run_params$grids_crs_epsg
       raster_blueprint <- rast(ext = extent_all, resolution = res_all, crs = crs_all) # Used as reference for extent and resolution.
-      # Resample if needed, removing NAs (which may appear at
-      # borders from resampling grids with different extents).
+      
+      # Resample if needed, removing NAs (there should be none, this is just a safety net).
       for (grid_id in 1:length(grids_out$elevation)) {
         if (!compareGeom(grids_out$elevation[[grid_id]],
                          raster_blueprint,

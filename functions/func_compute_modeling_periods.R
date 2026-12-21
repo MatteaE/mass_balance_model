@@ -17,7 +17,7 @@
 # the start of the winter measurements and of the fixed winter period.
 # Annual modeling period ends at the end of the observation period with the latest end
 # (i.e. the annual stake which was surveyed last on the current year), but no earlier than
-# the end of the hydrological year and of the end of the fixed winter period.
+# the end of the hydrological year and the end of the fixed winter period.
 # Note: annual modeling period also includes the full winter modeling period, since there are plots
 # detailing the winter stakes within the final (i.e., annual) simulation.
 # WINTER modeling period starts at the beginning of the observation period with the earliest start
