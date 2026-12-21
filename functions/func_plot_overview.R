@@ -87,7 +87,7 @@ func_plot_overview <- function(overview_annual,
     single_year_point1 <- geom_point(aes(x = year, y = mb_winter_fixed), color = "#00FFFF")
     single_year_point2 <- geom_point(aes(x = year, y = mb_winter_meas), color = "#FF00FF")
   }
-  year_has_annual_data_rle <- rle(is.na(overview_annual$summary_df$mb_winter_meas))
+  year_has_annual_data_rle <- rle(!is.na(overview_annual$summary_df$mb_winter_meas))
   if (any((year_has_annual_data_rle$values == TRUE) & (year_has_annual_data_rle$lengths == 1))) {
     single_year_point2 <- geom_point(aes(x = year, y = mb_winter_meas), color = "#FF00FF")
   }

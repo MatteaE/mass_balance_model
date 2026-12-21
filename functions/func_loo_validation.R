@@ -279,7 +279,7 @@ func_loo_validation <- function(run_params, year_cur_params, year_data,
         func_customlog("  LOO validation did not converge for point ", df_loo_out$stake_name[stake_tgt_id], ".", level = 1)
         func_customlog("            The spread of the closest biases is ", sprintf(paste0("%.", ndigits, "f"), diff(stake_biases_bracket)),
                        " mm w.e., which exceeds the convergence threshold (", run_params$optim_bias_threshold, "mm w.e.)", level = 0)
-        func_customlog("            Treat LOO validation results with caution.", level = 1)
+        func_customlog("            Treat LOO validation results with caution.", level = 0)
       }
       
     }

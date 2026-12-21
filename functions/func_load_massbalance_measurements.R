@@ -29,8 +29,7 @@ func_load_massbalance_measurements <- function(run_params,
                                                   x = 0,
                                                   y = 0,
                                                   z = 0,
-                                                  dh_cm = 0,
-                                                  density = 0)
+                                                  massbal = 0)
       return(data_massbalance_annual_dummy)
     }
     
@@ -48,8 +47,7 @@ func_load_massbalance_measurements <- function(run_params,
                                                   x = 0,
                                                   y = 0,
                                                   z = 0,
-                                                  dh_cm = 0,
-                                                  density = 0)
+                                                  massbal = 0)
       return(data_massbalance_winter_dummy)
     }
     
@@ -67,6 +65,7 @@ func_load_massbalance_measurements <- function(run_params,
   tryCatch({data_massbalance <- read.table(massbalance_path,
                                            header = FALSE,
                                            stringsAsFactors = FALSE,
+                                           comment.char = "", # To allow stakes with "#" in the name
                                            colClasses = c("character",    # Id is a character
                                                           "character",    # Dates start out as characters, to check their format
                                                           "character",    # Dates start out as characters, to check their format
@@ -105,7 +104,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("Found ", length(wrong_ids), " wrong start dates in the ", load_what, " mass balance file.", level = 2)
     func_customlog("        Please fix the file manually: ", massbalance_path, level = 0)
     func_customlog("        The first wrong value is: ", start_date_orig[wrong_ids[1]],
-                   " (point id ", data_massbalance$id[wrong_ids[1]], " at line ", wrong_ids[1], ")", level = 0)
+                   " (point id ", data_massbalance$id[wrong_ids[1]], " at data row ", wrong_ids[1], ")", level = 0)
     func_stop()
   }
   
@@ -117,7 +116,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("Found ", length(ids_end_date_na), " wrong end dates in the ", load_what, " mass balance file.", level = 2)
     func_customlog("        Please fix the file manually: ", massbalance_path, level = 0)
     func_customlog("        The first wrong value is: ", end_date_orig[ids_end_date_na[1]],
-                   " (point id ", data_massbalance$id[ids_end_date_na[1]], " at line ", ids_end_date_na[1], ")", level = 0)
+                   " (point id ", data_massbalance$id[ids_end_date_na[1]], " at data row ", ids_end_date_na[1], ")", level = 0)
     func_stop()
   }
 
@@ -135,7 +134,7 @@ func_load_massbalance_measurements <- function(run_params,
                    years_allowed[1], " to ", years_allowed[2], ").", level = 2)
     func_customlog("        Dates must have a 4-digit year (DD.MM.YYYY). Please fix the file manually: ", massbalance_path, level = 0)
     func_customlog("        The first wrong entry is: ", start_date_orig[ids_year_bad[1]], " to ", end_date_orig[ids_year_bad[1]],
-                   " (point id ", data_massbalance$id[ids_year_bad[1]], " at line ", ids_year_bad[1], ")", level = 0)
+                   " (point id ", data_massbalance$id[ids_year_bad[1]], " at data row ", ids_year_bad[1], ")", level = 0)
     func_stop()
   }
   
@@ -150,7 +149,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("        The first wrong value is: ", format(data_massbalance$start_date[ids_duration_bad[1]], "%d.%m.%Y"),
                    " to ", format(data_massbalance$end_date[ids_duration_bad[1]], "%d.%m.%Y"),
                    " (interval of ", data_massbalance$end_date[ids_duration_bad[1]]-data_massbalance$start_date[ids_duration_bad[1]],
-                   " days, point id ", data_massbalance$id[ids_duration_bad[1]], " at line ", ids_duration_bad[1], ")", level = 0)
+                   " days, point id ", data_massbalance$id[ids_duration_bad[1]], " at data row ", ids_duration_bad[1], ")", level = 0)
     func_stop()
   }
   
@@ -169,7 +168,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("Found ", length(ids_coords_bad), " wrong (non-numeric) coordinate values in the ", load_what, " mass balance file.", level = 2)
     func_customlog("        Please fix the file manually: ", massbalance_path, level = 0)
     func_customlog("        The first wrong value is: ", x_orig[ids_coords_bad[1]], " | ", y_orig[ids_coords_bad[1]],
-                   " (point id ", data_massbalance$id[ids_coords_bad[1]], " at line ", ids_coords_bad[1], ")", level = 0)
+                   " (point id ", data_massbalance$id[ids_coords_bad[1]], " at data row ", ids_coords_bad[1], ")", level = 0)
     func_stop()
   }
   
@@ -181,7 +180,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("Found ", length(ids_dh_bad), " wrong (non-numeric) mass balance values in the ", load_what, " mass balance file.", level = 2)
     func_customlog("        Please fix the file manually: ", massbalance_path, level = 0)
     func_customlog("        The first wrong value is: ", dh_orig[ids_dh_bad[1]],
-                   " (point id ", data_massbalance$id[ids_dh_bad[1]], " at line ", ids_dh_bad[1], ")", level = 0)
+                   " (point id ", data_massbalance$id[ids_dh_bad[1]], " at data row ", ids_dh_bad[1], ")", level = 0)
     func_stop()
   }
   density_orig <- data_massbalance$density
@@ -191,7 +190,7 @@ func_load_massbalance_measurements <- function(run_params,
     func_customlog("Found ", length(ids_density_bad), " wrong (non-numeric) density values in the ", load_what, " mass balance file.", level = 2)
     func_customlog("        Please fix the file manually: ", massbalance_path, level = 0)
     func_customlog("        The first wrong value is: ", density_orig[ids_density_bad[1]],
-                   " (point id ", data_massbalance$id[ids_density_bad[1]], " at line ", ids_density_bad[1], ")", level = 0)
+                   " (point id ", data_massbalance$id[ids_density_bad[1]], " at data row ", ids_density_bad[1], ")", level = 0)
     func_stop()
   }
   
@@ -204,7 +203,7 @@ func_load_massbalance_measurements <- function(run_params,
   ids_z_bad          <- which(is.na(data_massbalance$z) & !is.na(z_orig))
   if (length(ids_z_bad) > 0) {
     func_customlog("Found ", length(ids_z_bad), " non-numeric elevation value(s) in the ", load_what, " mass balance file. They are not used by the model and will be set to NA.", level = 1)
-    func_customlog("          The first one is: ", z_orig[ids_z_bad[1]], " (point id ", data_massbalance$id[ids_z_bad[1]], " at line ", ids_z_bad[1], ")", level = 0)
+    func_customlog("          The first one is: ", z_orig[ids_z_bad[1]], " (point id ", data_massbalance$id[ids_z_bad[1]], " at data row ", ids_z_bad[1], ")", level = 0)
   }
   
   
@@ -348,12 +347,13 @@ func_load_massbalance_measurements <- function(run_params,
       if (length(cluster_stakes_id) > 1) {
         clusters_multistake_n <- clusters_multistake_n + 1
       }
-    }
+    } # End loop on the clusters.
     
+  # Else: no clustering.
   } else {
     data_massbalance_filtered <- data_massbalance[,c(1:6,9)]
     clusters_multistake_n <- 0
-  }
+  } # End else no clustering.
   
   cat("    Loading complete. There are", nrow(data_massbalance_filtered), load_what, "mass balance values.\n")
   

@@ -37,6 +37,7 @@ func_load_points_daily_out <- function(run_params,
   tryCatch({data_points_daily_out <- read.table(points_daily_path,
                                                 header = FALSE,
                                                 stringsAsFactors = FALSE,
+                                                comment.char = "", # To allow points with "#" in the name
                                                 colClasses = c("character", "character", "character"))},
            error = function(err) {
              func_customlog("Error reading file with points of daily output: ", points_daily_path, level = 2)
@@ -65,7 +66,7 @@ func_load_points_daily_out <- function(run_params,
     func_customlog("Found ", length(ids_coords_bad), " wrong (non-numeric) coordinate values in the file with points of daily output.", level = 2)
     func_customlog("        Please fix the file manually: ", points_daily_path, level = 0)
     func_customlog("        The first wrong value is: ", x_orig[ids_coords_bad[1]], " | ", y_orig[ids_coords_bad[1]],
-                   " (point id ", data_points_daily_out$id[ids_coords_bad[1]], " at line ", ids_coords_bad[1], ")", level = 0)
+                   " (point id ", data_points_daily_out$id[ids_coords_bad[1]], " at data row ", ids_coords_bad[1], ")", level = 0)
     func_stop()
   }
   

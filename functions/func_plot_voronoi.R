@@ -47,44 +47,46 @@ func_plot_voronoi <- function(year_data,
   
   
   # Annual point weights --------------------------------------------------------------------------
-  cells_sf <- sf::st_as_sf(year_data$voronoi_annual_v)
-  cells_sf$weight <- year_data$massbal_annual_meas_cur$area_weight
-  
-  
-  mb_meas_period_annual_lab <- paste(format(year_data$massbal_annual_meas_period, "%m/%d"), collapse = " - ")
-  
-  pl_cur <- ggplot(plot_df[data_dems$glacier_cell_ids[[year_data$dem_grid_id]],]) +
-    geom_sf(data = plots_map_common_elements$outl_sf, fill = NA, color = "#202020", linewidth = outline_linesize) +
-    geom_sf(data = cells_sf, aes(fill = weight), linewidth = outline_linesize) +
-    coord_sf(clip = "off") +
-    {if (run_params$show_contours) plots_map_common_elements$dem_ele_contours} +
-    geom_point(data = year_data$massbal_annual_meas_cur, aes(x = x, y = y), shape = 3, stroke = 1.5, size = 0) +
-    {if (run_params$show_contour_labels) plots_map_common_elements$dem_ele_text_contours} +
-    {if (run_params$show_stake_labels) geom_shadowtext(data = year_data$massbal_annual_meas_cur,
-                                                       aes(x = x, y = y,
-                                                           label = sprintf(run_params$output_fmt2,
-                                                                           massbal_meas_standardized*run_params$output_mult/1e3)),
-                                                       size = 3*plots_map_common_elements$dem_extent_size_multiplier,
-                                                       fontface = "bold", color = "#000000", hjust = -0.12, vjust = -0.12, bg.color = "#FFFFFF")} +
-    scale_fill_stepsn(name   = paste0("Point weight [-]"),
-                      colors = palette_cur,
-                      limits = c(0,max(val_breaks) + 0.00001), # This ensures that all steps are drawn.
-                      breaks = val_breaks,
-                      labels = val_labels,
-                      oob    = scales::oob_squish,
-                      values = val_breaks/max(val_breaks)) +
-    theme_map_voronoi
-  
-  
-  title_cur <- func_make_map_title(
-    list(paste0(year_data$year_cur-1, "/", year_data$year_cur),
-         paste0("Measurement period (annual): ", mb_meas_period_annual_lab),
-         paste0("Area-weighting factor: ", sprintf("%.2f", run_params$optim_annual_areaweight_fact))),
-    base_size = plots_map_common_elements$base_size)
-  
-  plot_pages[[length(plot_pages)+1]] <- suppressWarnings(func_make_map_page(title_cur, pl_cur, data_outlines$aspect_ratio[[year_data$outline_id]]))
-  
-  
+  if (year_data$nstakes_annual > 0) {
+    
+    cells_sf <- sf::st_as_sf(year_data$voronoi_annual_v)
+    cells_sf$weight <- year_data$massbal_annual_meas_cur$area_weight
+    
+    
+    mb_meas_period_annual_lab <- paste(format(year_data$massbal_annual_meas_period, "%m/%d"), collapse = " - ")
+    
+    pl_cur <- ggplot(plot_df[data_dems$glacier_cell_ids[[year_data$dem_grid_id]],]) +
+      geom_sf(data = plots_map_common_elements$outl_sf, fill = NA, color = "#202020", linewidth = outline_linesize) +
+      geom_sf(data = cells_sf, aes(fill = weight), linewidth = outline_linesize) +
+      coord_sf(clip = "off") +
+      {if (run_params$show_contours) plots_map_common_elements$dem_ele_contours} +
+      geom_point(data = year_data$massbal_annual_meas_cur, aes(x = x, y = y), shape = 3, stroke = 1.5, size = 0) +
+      {if (run_params$show_contour_labels) plots_map_common_elements$dem_ele_text_contours} +
+      {if (run_params$show_stake_labels) geom_shadowtext(data = year_data$massbal_annual_meas_cur,
+                                                         aes(x = x, y = y,
+                                                             label = sprintf(run_params$output_fmt2,
+                                                                             massbal_meas_standardized*run_params$output_mult/1e3)),
+                                                         size = 3*plots_map_common_elements$dem_extent_size_multiplier,
+                                                         fontface = "bold", color = "#000000", hjust = -0.12, vjust = -0.12, bg.color = "#FFFFFF")} +
+      scale_fill_stepsn(name   = paste0("Point weight [-]"),
+                        colors = palette_cur,
+                        limits = c(0,max(val_breaks) + 0.00001), # This ensures that all steps are drawn.
+                        breaks = val_breaks,
+                        labels = val_labels,
+                        oob    = scales::oob_squish,
+                        values = val_breaks/max(val_breaks)) +
+      theme_map_voronoi
+    
+    
+    title_cur <- func_make_map_title(
+      list(paste0(year_data$year_cur-1, "/", year_data$year_cur),
+           paste0("Measurement period (annual): ", mb_meas_period_annual_lab),
+           paste0("Area-weighting factor: ", sprintf("%.2f", run_params$optim_annual_areaweight_fact))),
+      base_size = plots_map_common_elements$base_size)
+    
+    plot_pages[[length(plot_pages)+1]] <- suppressWarnings(func_make_map_page(title_cur, pl_cur, data_outlines$aspect_ratio[[year_data$outline_id]]))
+    
+  } # End if annual data are available.
   
   # Winter point weights --------------------------------------------------------------------------
   if (year_data$process_winter) {
@@ -129,7 +131,7 @@ func_plot_voronoi <- function(year_data,
     
     plot_pages[[length(plot_pages)+1]] <- suppressWarnings(func_make_map_page(title_cur, pl_cur, data_outlines$aspect_ratio[[year_data$outline_id]]))
     
-  }
+  } # End if process_winter.
   
   
   return(plot_pages)

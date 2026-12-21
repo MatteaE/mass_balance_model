@@ -1020,17 +1020,17 @@ func_do_processing <- function(dem_filepath,
   # Instead, if we give a reference DEM we may have to resample (bilinear filter) ours, because
   # resolution/origin/extent could be different (even after adjusting projection, which we have done above).
   cat("\nPreparing output...\n")
-  dem_out      <- terra::mask(dhm_out, outline_l2)
+  dem_out      <- terra::mask(dhm_out, outline_l2, touches = FALSE)
   surftype_out <- 4*is.na(dem_out) # This is the base rock/ice mask.
   
   # Add firn if we have it.
   if (has_firn) {
-    surftype_out <- terra::mask(surftype_out, firn_l3, inverse = TRUE, updatevalue = 1)
+    surftype_out <- terra::mask(surftype_out, firn_l3, inverse = TRUE, updatevalue = 1, touches = FALSE)
   }
   
   # Add debris if we have them.
   if (has_debris) {
-    surftype_out <- terra::mask(surftype_out, debris_l3, inverse = TRUE, updatevalue = 5)
+    surftype_out <- terra::mask(surftype_out, debris_l3, inverse = TRUE, updatevalue = 5, touches = FALSE)
   }
   
   

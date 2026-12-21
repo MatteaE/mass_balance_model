@@ -25,7 +25,7 @@ func_end_dialog <- function(logfile,
       if (warnings_n > 10) {
         
         msg_txt <- paste0(msg_txt,
-                          "<p><b>⚠️ There were ", warnings_n, " warning️s</b></p>",
+                          "<p><b>⚠️ There were ", warnings_n, " warnings</b></p>",
                           "<p><b>Showing the first 10:</b><p>")
         msg_txt <- paste0(msg_txt,
                           "<p>(1) ", warnings_char[1],

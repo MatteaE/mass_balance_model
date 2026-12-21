@@ -46,7 +46,7 @@ func_plot_year <- function(year_data,
     
     # Plot the stake weights (Voronoi cells) --------------------------------------------------------
     # time_v[3] <- Sys.time()
-    if (year_data$nstakes_annual > 0) {
+    if ((year_data$nstakes_annual > 0) || (year_data$process_winter)) {
       cat("   Mass balance weights...\n")
       plots_weights <- func_plot_voronoi(year_data,
                                          run_params,
