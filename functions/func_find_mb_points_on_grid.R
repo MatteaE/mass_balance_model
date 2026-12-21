@@ -63,6 +63,7 @@ func_find_mb_points_on_grid <- function(year_data,
   # aligned with a cell center, unless we are at the lower raster border (which we should
   # always avoid!) the additional cells returned with duplicates = FALSE (cells which would
   # not be part of the actual adjacent cells) have higher index than the "true" adjacent cells.
+  # NOTE: our C++ implementation of fourCellsFromXY always behaves as duplicates = FALSE in any case.
   if (year_data$nstakes_winter > 0) {
     cells_winter <- rowSort(fourCellsFromXY(data_dhms$elevation[[year_data$dhm_grid_id]], as.matrix(year_data$massbal_winter_meas_cur[,c("x", "y")]), duplicates = FALSE))
     cells_winter_dem_value <- matrix(data_dems$elevation[[year_data$dem_grid_id]][as.integer(t(cells_winter))][,1], ncol = 4, byrow = TRUE)

@@ -300,7 +300,7 @@ fileread_xls <- function(filepath,
     if (length(which(is.na(ts_datetime))) > 0.1 * length(ts_datetime)) {
       cat("** WARNING: time column for", datatype, "has some issues with the format. I will try to repair it as fractional days.\n")
       
-      # This function converts from fractional day to c(H,M,S).
+      # This function converts from seconds to c(H,M,S).
       # Vectorized (always returns a 3-column matrix).
       frac2hms <- function(x) {cbind(x %/% 3600, (x%%3600) %/% 60, x%%60)}
       

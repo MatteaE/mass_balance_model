@@ -7,7 +7,7 @@
 #                 radiation sum.                                                                  #
 #                 If needed, grids are resampled to match the extent and resolution of the        #
 #                 elevation grids.                                                                #
-#                 As output we get a list with one numeric vector per day of year (366 vectors,   #
+#                 As output we get a list with one 1-column matrix per day of year (366 matrices, #
 #                 last two equal). We don't use rasters in order to enable Rcpp to use the        #
 #                 radiation values.                                                               #
 ###################################################################################################

@@ -90,9 +90,8 @@ func_process_annual <- function(year_data,
     year_data$optim_corr_annual     <- optim_res_annual$corrections_best
     
     # Store data frames with point smb and biases for all model runs
-    # (useful for LOO validation/sensitivity plots).
-    # If there is no LOO validation (year_data$run_loo_logi is FALSE)
-    # then these are just NULL, i.e. not set in year_data.
+    # (always built when there is data, but especially useful for
+    # LOO validation/sensitivity plots).
     year_data$df_runs_smb           <- optim_res_annual$df_runs_smb
     year_data$df_runs_biases        <- optim_res_annual$df_runs_biases
     

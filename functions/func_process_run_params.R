@@ -42,9 +42,9 @@ func_process_run_params <- function(run_params) {
     dir_data_recursive                 = FALSE,       # [TRUE/FALSE]: should the model look recursively for input files in the specified directories?
     dhm_interpolate                    = FALSE,       # [TRUE/FALSE]: should the model do linear interpolation to compute each year's elevation model? Otherwise, the grid closest in time is used.
     
-    filename_massbalance_annual        = "",          # [filename as string]: file (under massbal/) with the annual mass balance observations. Can be "" if there are no such data.
-    filename_massbalance_winter        = "",          # [filename as string]: file (under massbal/) with the winter mass balance observations. Can be "" if there are no such data.
-    filename_points_daily_out          = "",          # [filename as string]: file (under massbal/) with additional point locations where the model should compute and save daily results. Can be "" if there are no such points.
+    filename_massbalance_annual        = "",          # [filename as string]: file (under massbalance/) with the annual mass balance observations. Can be "" if there are no such data.
+    filename_massbalance_winter        = "",          # [filename as string]: file (under massbalance/) with the winter mass balance observations. Can be "" if there are no such data.
+    filename_points_daily_out          = "",          # [filename as string]: file (under massbalance/) with additional point locations where the model should compute and save daily results. Can be "" if there are no such points.
     filename_params_prefix             = "param_",    # [string]: file name of the annual parameters will be <prefix><year><suffix>
     filename_params_suffix             = ".dat",      # [string]: file name of the annual parameters will be <prefix><year><suffix>
     
@@ -83,7 +83,7 @@ func_process_run_params <- function(run_params) {
     probes_snowdist_dist_min           = 25,          # [m]: for the "adaptive" interpolation: minimum distance to avoid excessive weighting
     probes_snowdist_search_npoints_min = 4,           # [-]: for the "adaptive" interpolation: minimum number of points to use (otherwise, grow search radius)
     probes_snowdist_idw_exp            = 0.75,        # [-]: exponent for the IDW interpolation of winter snow measurements
-    probes_snowdist_smooth_dist        = 25,          # [m]: smoothing radius (in m) for the result of the IDW interpolation
+    probes_snowdist_smooth_dist        = 25,          # [m]: smoothing radius (Gaussian sigma, in m) for the result of the IDW interpolation
     
     probes_snowdist_fact               = 1.0,         # [-]: importance (multiplier) of probes snow distribution
     
@@ -106,9 +106,9 @@ func_process_run_params <- function(run_params) {
     
     # . (8) Mass balance model main parameters ----------------
     default_prec_corr                  = 100,         # [%]: default precipitation correction in case no winter data or annual parameters are available.
-    default_prec_summer_fact           = 1,           # [-]: default multiplicative reduction of precipitation correction in summer. It can be either 1 number (applied from 1 May to 30 September in the North, from 1 November to 31 March in the South), or 12 numbers (applied month_wise).
-    default_prec_elegrad               = 0,           # [% (100 m)-1]: default altitudinal gradient of precipitation. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise). 
-    default_temp_elegrad               = -0.65,       # [°C (100 m)-1]: default altitudinal gradient of air temperature. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise).
+    default_prec_summer_fact           = 1,           # [-]: default multiplicative reduction of precipitation correction in summer. It can be either 1 number (applied from 1 May to 30 September in the North, from 1 November to 31 March in the South, optionally with month-midpoint linear interpolation), or 12 numbers (applied month_wise).
+    default_prec_elegrad               = 0,           # [% (100 m)-1]: default altitudinal gradient of precipitation. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise, optionally with month-midpoint linear interpolation). 
+    default_temp_elegrad               = -0.65,       # [°C (100 m)-1]: default altitudinal gradient of air temperature. It can be either 1 number (applied every day of the year), or 12 numbers (applied month-wise, optionally with month-midpoint linear interpolation).
     default_melt_factor                = 2.0,         # [mm w.e. C-1 d-1]: default melt factor for DDF model.
     default_rad_fact_ice               = 0.4,         # [10^-3 mm w.e. C-1 h-1 (W m-2)-1]: default radiation factor for ice within DDF model.
     default_rad_fact_snow              = 0.25,        # [10^-3 mm w.e. C-1 h-1 (W m-2)-1]: default radiation factor for snow within DDF model.
@@ -123,7 +123,7 @@ func_process_run_params <- function(run_params) {
     
     
     # . (10) Optimization parameters ---------------------------
-    optim_bias_threshold               = 1,           # [mm w.e.]: optimization stops when abs(global bias) is below this threshold
+    optim_bias_threshold               = 1,           # [mm w.e.]: optimization stops when abs(global bias, optionally area-weighted) is below this threshold
     optim_max_iter                     = 20,          # [-]: force mass balance optimization to stop after this number of iterations, even if bias is not within threshold. This is useful in case the optimization is not converging due to avalanches barely reaching a stake, thus a small change in the snow amounts changes a stake's simulated mass balance by a lot, thus bias keeps jumping around 0. In normal conditions, the model converges much faster than 20 iterations.
     optim_winter_areaweight_fact       = 0.0,         # [-]: area weighting of each mass balance point in the winter optimization. 0 (default): uniform weight; 1: weight is the area of the Voronoi cell of each point. Between 0 and 1: linear interpolation.
     optim_annual_areaweight_fact       = 0.0,         # [-]: area weighting of each mass balance point in the annual optimization. 0 (default): uniform weight; 1: weight is the area of the Voronoi cell of each point. Between 0 and 1: linear interpolation.
@@ -155,7 +155,7 @@ func_process_run_params <- function(run_params) {
     # . (14) General output parameters -------------------------
     save_simulation_RData              = FALSE,       # [TRUE/FALSE]: save the environment at the end of the model run? Can be useful for debugging.
     overwrite_output                   = TRUE,        # [TRUE/FALSE]: what to do if the output directory is already there? TRUE: overwrite with warning. FALSE: stop with error
-    output_grid_ext                    = ".tif",      # [".tif"/".asc"/...]: extension of the output grid files. Use ?writeFormats to check what is available. Common choices are ".tif" for GeoTiff, and ".asc" for ASCII grid.
+    output_grid_ext                    = ".tif",      # [".tif"/".asc"/...]: extension of the output grid files. Use terra::gdal(drivers = TRUE) to check what is available. Common choices are ".tif" for GeoTiff, and ".asc" for ASCII grid.
     dem_write                          = TRUE,        # [TRUE/FALSE]: should the model write the annual used DEM to the output directory?
     
     
@@ -303,7 +303,7 @@ func_process_run_params <- function(run_params) {
   run_params$filename_radiation_suffix   <-   "24"                    # Radiation files are called <prefix><doy><suffix> where <doy> is the day of year, zero-padded to length 3 (e.g. 001).
   
   run_params$filename_outline_prefix     <-   paste0("outline_", run_params$name_glacier, "_")
-  run_params$filename_outline_suffix     <-   ""                      # Outline name is <prefix><year><suffix>.shp (or .xyzn).
+  run_params$filename_outline_suffix     <-   ""                      # Outline name is <prefix><year><suffix>.shp (or .gpkg or .xyzn).
   
   run_params$years_input_allowed         <-   1500:2500                     # Years over which we should search for input data.
   run_params$years_input_allowed_n       <-   diff(range(run_params$years_input_allowed)) + 1

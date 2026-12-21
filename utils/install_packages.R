@@ -95,6 +95,4 @@ func_install_all <- function() {
   
 }
 
-# NOTE: this only works on R >= 4.2.0, after installing RTools manually.
-# For older versions, consider using the commented code below.
 func_install_all()

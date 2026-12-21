@@ -120,7 +120,7 @@ func_run_model <- function(run_params) {
   func_customlog("Setting up the model.", level = 4)
   
   
-  # Below: remove cacheDir option to force recompilation of the C++ code (useful after changing computer or editing the source file).
+  # Below: remove cacheDir option to force recompilation of the C++ code (in general automatic, never required).
   if (run_params$avalanche_routine_cpp == TRUE) {
     sourceCpp(file.path("functions", "func_avalanche_gruber.cpp"), cacheDir = "functions")
   }

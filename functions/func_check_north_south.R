@@ -23,7 +23,7 @@ func_check_north_south <- function(raster_blueprint,
     run_params$north_south        <- "North"
     run_params$firnification_date <- "03/01"
     run_params$hydro_start_mmdd   <- "10/01"
-    # Important: the one below is used only for plotting vertical lines (plus setting end_date_max of the winter stakes).
+    # Important: the one below is used only for plot titles and setting end_date_max of the winter stakes.
     # The actual hydrological year end is set around func_compute_derived_year_params.R:39 using the start_mmdd, which is
     # correct to avoid losing the mass balance from 30 Sep 00:00 to 01 Oct 00:00.
     run_params$hydro_end_mmdd     <- "09/30"

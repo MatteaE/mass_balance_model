@@ -86,7 +86,7 @@ func_write_daily_grids_worker <- function(year_data,
   # Optionally reduced frequency (e.g. weekly).
   for (day_id in 1:(model_days_n + 1)) {
     
-    # Plot only one every few days, to speed up.
+    # Write only one every few days, to speed up.
     if (!(day_id %% run_params[[paste0("write_daily_grids_", period_sel, "_freq")]])) {
       
       cat("\r** Writing daily grids of SWE and cumulative mass balance from the", period_sel, "simulation...", day_id, "/", model_days_n+1, "**")

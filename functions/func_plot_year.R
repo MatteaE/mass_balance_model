@@ -30,8 +30,10 @@ func_plot_year <- function(year_data,
                                                                data_outlines)
     
     # Plot the mass balance maps --------------------------------------------------------------------
-    # This returns a list with the (5 or 6, depending on whether we have winter measurements)
+    # This returns a list with the
     # mass balance maps for the current year.
+    # Their number (2, 4, 6, or 8) depends on
+    # what data are available.
     # Then we will append to this list also the
     # other plots of the year (time series,
     # vertical distributions and so on).
