@@ -115,19 +115,35 @@ func_load_elevation_grids <- function(run_params) {
       # (the interpolation generates new grids which are appended to
       # the list *after* the original grids).
       # Also, to interpolate we need aligned DHMs.
-      # So we resample them to be aligned to the largest
-      # extent and most common resolution.
+      # So we resample them to be aligned to the
+      # intersection extent and most common resolution.
     } else {
       
       cat("    Interpolating DHM grids to all years...\n")
       
-      # Find largest extent and most common resolution.
-      xmin_all   <- min(sapply(grids_out$elevation, "xmin"))
-      xmax_all   <- max(sapply(grids_out$elevation, "xmax"))
-      ymin_all   <- min(sapply(grids_out$elevation, "ymin"))
-      ymax_all   <- max(sapply(grids_out$elevation, "ymax"))
+      # Find intersection extent and most common resolution.
+      xmin_all   <- max(sapply(grids_out$elevation, "xmin"))
+      xmax_all   <- min(sapply(grids_out$elevation, "xmax"))
+      ymin_all   <- max(sapply(grids_out$elevation, "ymin"))
+      ymax_all   <- min(sapply(grids_out$elevation, "ymax"))
       extent_all <- ext(xmin_all, xmax_all, ymin_all, ymax_all)
       res_all    <- func_get_mode(sapply(grids_out$elevation, "xres"))
+      
+      # Guard against degenerate extent.
+      if ((floor((xmax_all-xmin_all)/res_all + 1e-6) <= 0) || (floor((ymax_all-ymin_all)/res_all + 1e-6) <= 0)) {
+        func_customlog("Intersection of all provided grids is empty. Please check DHMs.", level = 2)
+        func_stop()
+      }
+      
+      # In case of inconsistent extent vs resolution (e.g. extent from 0 to 10
+      # and resolution of 3), rast() will give priority to the resolution, and compute
+      # the closest matching extent - thus, the output extent could sometimes be unexpected
+      # (e.g., with extent (0,11) and resolution 3, the output extent will be (0,12)).
+      # So, we compute a proper extent here, not exceeding the computed bounds.
+      xmax_all   <- xmin_all + floor((xmax_all-xmin_all)/res_all + 1e-6)*res_all
+      ymax_all   <- ymin_all + floor((ymax_all-ymin_all)/res_all + 1e-6)*res_all
+      extent_all <- ext(xmin_all, xmax_all, ymin_all, ymax_all)
+      
       crs_all    <- run_params$grids_crs_epsg
       raster_blueprint <- rast(ext = extent_all, resolution = res_all, crs = crs_all) # Used as reference for extent and resolution.
       # Resample if needed, removing NAs (which may appear at

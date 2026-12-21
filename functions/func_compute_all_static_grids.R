@@ -8,16 +8,16 @@
 ###################################################################################################
 
 func_compute_all_static_grids <- function(run_params,
-                                         data_dhms,
-                                         data_dems) {
-
+                                          data_dhms,
+                                          data_dems) {
+  
   cat("Computing static grids...\n")
   grids_static_list <- list()
   
   grids_static_list$grids_avalanche            <-   func_compute_avalanche_static_grids(run_params, data_dhms)
   grids_static_list$grids_snowdist_topographic <-   func_compute_snowdist_topographic(run_params, data_dhms, data_dems)
   grids_static_list$grids_ice_albedo_fact      <-   func_compute_variable_ice_albedo(run_params, data_dhms)
-
-return(grids_static_list)
-
+  
+  return(grids_static_list)
+  
 }

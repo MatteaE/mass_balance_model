@@ -60,9 +60,12 @@ func_elevation_preprocess <- function(run_params,
                                                      res = xres(elevation_unpatched),
                                                      degree = 0.5))
   ))
-  
-  elevation_filled_focal_min <- focal(elevation_filled, w = rbind(c(Inf,1,Inf),c(1,1,1),c(Inf,1,Inf)), fun = min, expand = FALSE, fillvalue = NA)
-  # Remove NAs at the border of elevation_filled_focal_min
+  elevation_filled_focal_min <- focal(elevation_filled, w = rbind(c(NA,1,NA),c(1,1,1),c(NA,1,NA)),
+                                      fun = min,
+                                      expand = FALSE,
+                                      fillvalue = NA,
+                                      na.rm=T)
+  # Remove any NAs at the border of elevation_filled_focal_min (there shouldn't be any).
   elevation_filled_focal_min <- subst(elevation_filled_focal_min, NA, 0.0)
   ids_sink_4neighbors <- which(values(elevation_filled - (elevation_filled_focal_min + 0.01)) < 0)
   
@@ -82,8 +85,12 @@ func_elevation_preprocess <- function(run_params,
       elevation_filled <- setValues(elevation_filled, topmodel::sinkfill(as.matrix(elevation_filled, wide = TRUE), res = xres(elevation_filled), degree = 0.5))
       ))
     # Look again for 4-connectivity sinks.
-    elevation_filled_focal_min <- focal(elevation_filled, w = rbind(c(Inf,1,Inf),c(1,1,1),c(Inf,1,Inf)), fun = min)
-    # Remove NAs at the border of elevation_filled_focal_min
+    elevation_filled_focal_min <- focal(elevation_filled, w = rbind(c(NA,1,NA),c(1,1,1),c(NA,1,NA)),
+                                        fun = min,
+                                        expand = FALSE,
+                                        fillvalue = NA,
+                                        na.rm=T)
+    # Remove any NAs at the border of elevation_filled_focal_min (there shouldn't be any).
     elevation_filled_focal_min <- subst(elevation_filled_focal_min, NA, 0.0)
     ids_sink_4neighbors <- which(values(elevation_filled - (elevation_filled_focal_min + 0.01)) < 0)
     

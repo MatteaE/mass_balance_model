@@ -32,8 +32,8 @@ func_compute_blueprint_grid <- function(run_params,
   ymax_all   <- min(c(sapply(data_surftype$grids, "ymax"), sapply(data_dhms$elevation, "ymax")))
   
   
-  # Guard against degenerate extent.
-  if ((floor((xmax_all-xmin_all)/res_all_out) <= 0) || (floor((ymax_all-ymin_all)/res_all_out) <= 0)) {
+  # Guard against degenerate extent. 1e-6 tolerance for the floor() to avoid floating point / decimal issues.
+  if ((floor((xmax_all-xmin_all)/res_all_out + 1e-6) <= 0) || (floor((ymax_all-ymin_all)/res_all_out + 1e-6) <= 0)) {
     func_customlog("Intersection of all provided grids is empty. Please check DEMs and surface types.", level = 2)
     func_stop()
   }
@@ -43,8 +43,8 @@ func_compute_blueprint_grid <- function(run_params,
   # the closest matching extent - thus, the output extent could sometimes be unexpected
   # (e.g., with extent (0,11) and resolution 3, the output extent will be (0,12)).
   # So, we compute a proper extent here, not exceeding the computed bounds.
-  xmax_all   <- xmin_all + floor((xmax_all-xmin_all)/res_all_out)*res_all_out
-  ymax_all   <- ymin_all + floor((ymax_all-ymin_all)/res_all_out)*res_all_out
+  xmax_all   <- xmin_all + floor((xmax_all-xmin_all)/res_all_out + 1e-6)*res_all_out
+  ymax_all   <- ymin_all + floor((ymax_all-ymin_all)/res_all_out + 1e-6)*res_all_out
   extent_all <- ext(xmin_all, xmax_all, ymin_all, ymax_all)
   
   # This blueprint grid will be used as reference for extent and resolution.

@@ -145,7 +145,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
         cell_flow_widths <- unlist(sapply(avalanche$flow_width[[grid_id]], extract, residual_sink_cell_id))
         
         cell_df <- data.frame(cell_orig_ids, cell_dzs, cell_flow_widths)
-        cell_df_downslope <- cell_df[which(cell_df$cell_dzs >= 0),]
+        cell_df_downslope <- cell_df[which(cell_df$cell_dzs > 0),]
         cell_df_id_sel <- which.max(cell_df_downslope$cell_flow_widths)
         
         dir_id <- cell_df_downslope$cell_orig_ids[cell_df_id_sel]

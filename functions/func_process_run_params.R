@@ -363,7 +363,7 @@ func_process_run_params <- function(run_params) {
   run_params$n_years                     <- length(run_params$years)
   
   run_params$curvature_dhm_smooth        <- max(1e-9,run_params$curvature_dhm_smooth) # The gaussian smoothing fails if sigma   = 0 (but 1e-9 still corresponds to no smoothing!)
-  run_params$dhm_smooth_windowsize       <- max(5, 2 * run_params$curvature_dhm_smooth + 1)
+  run_params$dhm_smooth_windowsize       <- max(5, 2 * ceiling(3*run_params$curvature_dhm_smooth) + 1) # Ensure a window which goes to 3 sigma, so that the kernel is well represented.
   
   run_params$elevation_equal_threshold   <- 1e-3 # [m]: threshold for considering two elevation values equal when we look for problematic flat patches
   run_params$avalanche_effect_threshold  <- 1e-9 # [mm w.e.]: threshold for considering nonzero avalanche effect
@@ -386,10 +386,11 @@ func_process_run_params <- function(run_params) {
       run_params$model_avalanche_dates == "") {
     run_params$model_avalanche_dates <- "0/0"
   }
+  # Parse avalanche date with non-leap-year 2001, to avoid potential 29 Feb issues.
   if (!((length(run_params$model_avalanche_dates) == 1) && (run_params$model_avalanche_dates == "0/0"))) {
-    run_params$model_avalanche_dates       <- format(as.Date(paste0("2000/", run_params$model_avalanche_dates), format = "%Y/%m/%d"), format = "%m/%d") # Add leading zeroes to single-digit values if needed. Use 2000 as dummy year for that (but it is not recommended to set avalanches on 29 February!).
+    run_params$model_avalanche_dates       <- format(as.Date(paste0("2001/", run_params$model_avalanche_dates), format = "%Y/%m/%d"), format = "%m/%d") # Add leading zeroes to single-digit values if needed.
     if (any(is.na(run_params$model_avalanche_dates))) {
-      func_customlog("Invalid value(s) for parameter model_avalanche_dates in set_params.R. Please check it.", level = 2)
+      func_customlog("Invalid value(s) for parameter model_avalanche_dates in set_params.R. Please check it. Please do not schedule any avalanches for February 29.", level = 2)
       func_stop()
     }
   }

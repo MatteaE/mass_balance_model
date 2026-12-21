@@ -90,7 +90,7 @@ func_compute_snowdist_topographic <- function(run_params, data_dhms, data_dems) 
     
     
     # Reduce variability as defined by the user.
-    snowdist_mean <- mean(values(snowdist_topographic_cur_raw, mat=F))
+    snowdist_mean <- mean(snowdist_topographic_cur_raw[data_dems$glacier_cell_ids[[dem_grid_id]]][,1])
     if (is.na(snowdist_mean)) {
       func_customlog("There are NA values in the map of topographic snow distribution, please investigate!", level = 2)
       func_stop()
