@@ -148,7 +148,7 @@ func_compute_avalanche_static_grids <- function(run_params, data_dhms) {
         cell_df_downslope <- cell_df[which(cell_df$cell_dzs > 0),]
         
         if (nrow(cell_df_downslope) == 0) {
-          func_customlog("Problem found while correcting avalanche routing of DHM grid id ", grid_id, ": cell id ", residual_sink_cell_id, "does not have a down-slope neighbor.", level = 2)
+          func_customlog("Problem found while correcting avalanche routing of DHM grid id ", grid_id, ": cell id ", residual_sink_cell_id, " does not have a down-slope neighbor.", level = 2)
           func_customlog("Please report this to the developers.", level = 0)
           func_stop()
         }
